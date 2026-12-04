@@ -1,0 +1,126 @@
+# Kourier
+
+Kourier is the mail library of Davils: a pooled, resilient SMTP client to send mail and a pooled, resilient IMAP
+client to read, search, change and watch mailboxes, in Kotlin on the JVM. Every operation suspends and no thread ever
+waits for the network: connections run on the asynchronous sockets of the JDK and TLS on an `SSLEngine` of
+[krypt](https://github.com/davils-com/krypt). It is built on [Kore](https://github.com/davils-com/kore) and published
+under the [Apache License 2.0](LICENSE).
+
+| Module | Artifact | What it holds |
+|---|---|---|
+| `kourier-core` | `com.davils:kourier-core` | Addresses, credentials, content types, the TLS setup of mail clients, the suspending transport, logging through kheck, failure reporting and the graceful shutdown of mail clients through Knot |
+| `kourier-smtp` | `com.davils:kourier-smtp` | The SMTP client: STARTTLS and implicit TLS, PLAIN, LOGIN and XOAUTH2, SMTPUTF8, MIME rendering, a session pool, retries, a circuit breaker and a time limit |
+| `kourier-imap` | `com.davils:kourier-imap` | The IMAP client: mailboxes, search, summaries, MIME parsing, flags, copy, move, append, expunge and watches with IDLE or polling |
+| `kourier-testing` | `com.davils:kourier-testing` | A recording SMTP client, an in-memory IMAP client, test mails and messages and a throwaway test PKI; keep it out of production class paths |
+| `kourier-bom` | `com.davils:kourier-bom` | One version for every Kourier module |
+
+Kourier logs through the API of [kheck](https://github.com/davils-com/kheck), reports unexpected failures to the
+failure handler of [Knot](https://github.com/davils-com/knot) and drains and closes its clients in the coordinated
+shutdown of Knot, all in `kourier-core` without optional modules. Metrics go to
+[kollect](https://github.com/davils-com/kollect), events to [konfetti](https://github.com/davils-com/konfetti) and
+resilience comes from [kontinuity](https://github.com/davils-com/kontinuity). Kourier is written for Kotlin 2.4 or
+newer and requires JDK 25.
+
+## Installation
+
+Kourier is published to the Davils repository, not to Maven Central. Declare it for the `com.davils` group only:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        exclusiveContent {
+            forRepository { maven("https://repo.davils.com/releases") }
+            filter { includeGroupAndSubgroups("com.davils") }
+        }
+        mavenCentral()
+    }
+}
+```
+
+```kotlin
+// build.gradle.kts
+dependencies {
+    implementation(platform("com.davils:kourier-bom:1.0.0"))
+    implementation("com.davils:kourier-smtp")
+    implementation("com.davils:kourier-imap")
+    testImplementation("com.davils:kourier-testing")
+}
+```
+
+## Sending mail
+
+```kotlin
+val client = smtpClient(scope) {
+    server {
+        host = "smtp.example.com"
+        tls = mailTls(Crypto())
+    }
+    credentials = MailCredentials.Password("jane", SecretText.of(password))
+    logger = logging.logger("mail")
+}
+
+val result = client.send(
+    mail {
+        from("jane@example.com", "Jane Doe")
+        to("ops@example.com")
+        subject = "Nightly report"
+        text = "All systems are green."
+        attach("report.pdf", report, ContentType.PDF)
+    },
+)
+```
+
+`send` never throws for a failure of the delivery: it returns `Delivered`, `Rejected` (permanent, never retried),
+`Failed` (transient, after every attempt), `Refused` (by the resilience policy) or `Closed`. The default policy makes
+four attempts with exponential backoff, opens a circuit breaker on repeated transient failures and limits each attempt
+to `timeouts.attempt`; `resilience = ...` replaces it with a kontinuity `Policy` of your own.
+
+`mailTls` trusts the certificate authorities of the system and accepts TLS 1.2 and 1.3; the host name is always
+verified. Credentials are never sent without TLS, and no mail content, header value or secret is ever logged.
+
+## Reading mail
+
+```kotlin
+val client = imapClient(scope) {
+    server {
+        host = "imap.example.com"
+        tls = mailTls(Crypto())
+    }
+    credentials = MailCredentials.Password("jane", SecretText.of(password))
+}
+
+val inbox = client.mailbox(ImapMailboxName.INBOX)
+val unseen = inbox.search { unseen(); since(LocalDate(2026, 12, 1)) }.valueOrNull
+inbox.watch().collect { change -> println(change) }
+```
+
+Every operation returns an `ImapResult`. A write whose outcome is unknown because the connection broke is reported as
+`Ambiguous` and never repeated. The limits of the client bound what a server may send: the size of a literal, the
+length of a line and the number and depth of MIME parts.
+
+## Logging, failures and shutdown
+
+```kotlin
+smtpClient(scope) {
+    server { host = "smtp.example.com"; tls = mailTls(crypto) }
+    logger = logging.logger("mail")      // kheck
+    failures = failureHandler            // knot-failure
+    shutdown = applicationShutdown       // knot-shutdown: drained in Drain, closed in Release
+    meters = meterRegistry               // kollect
+    events = eventBus                    // konfetti
+}
+```
+
+A client can also be added to a shutdown plan with `mailClient(client)` or to a running shutdown with
+`shutdown.adopt(client)`.
+
+## Building
+
+```bash
+./gradlew check
+```
+
+It needs JDK 25 and network access. `./gradlew integrationTest` starts Mailpit and Dovecot with Testcontainers and
+needs Docker. The rules for code, tests and the build are in [AGENTS.md](AGENTS.md), how a change gets in is in
+[CONTRIBUTING.md](CONTRIBUTING.md), and how to report a vulnerability is in [SECURITY.md](SECURITY.md).
