@@ -1,0 +1,57 @@
+Return-Path: <monitoring@example.com>
+From: "Kourier Monitoring" (bot) <monitoring@example.com>
+To: Ops Team <ops@example.com>, lead@example.com
+Cc: =?UTF-8?Q?J=C3=B6rg_M=C3=BCller?= <joerg@example.com>
+Reply-To: noc@example.com
+Subject: =?ISO-8859-1?Q?St=F6rung_an_Rack?= =?UTF-8?B?IFIxMiDigJMgUG9ydCBHaTAvMQ==?=
+Date: Tue, 10 Nov 2026 09:30:00 +0100 (CET)
+Message-ID: <incident-4711@example.com>
+In-Reply-To: <alert-42@example.com>
+X-Rack: R12
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="outer"
+
+This is a multi-part message in MIME format.
+--outer
+Content-Type: multipart/alternative; boundary="alternative"
+
+--alternative
+Content-Type: text/plain; charset=ISO-8859-1
+Content-Transfer-Encoding: quoted-printable
+
+Port Gi0/1 ist seit 08:30 gest=F6rt. Bitte pr=FCfen, ob die Leitung =
+wieder steht.
+--alternative
+Content-Type: multipart/related; boundary="related"
+
+--related
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+<p>Port <b>Gi0/1</b> ist gestört.</p><img src="cid:logo@kourier">
+--related
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-ID: <logo@kourier>
+Content-Disposition: inline
+
+iVBORw0KGgo=
+--related--
+--alternative--
+--outer
+Content-Type: application/pdf; name="report.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename*0*=UTF-8''Bericht%20M%C3%A4rz; filename*1=".pdf"
+
+JVBERi0xLjcga291cmllcg==
+--outer
+Content-Type: message/rfc822
+Content-Disposition: attachment; filename="alert.eml"
+
+From: alerts@example.com
+To: monitoring@example.com
+Subject: Link down
+Content-Type: text/plain; charset=us-ascii
+
+Gi0/1 went down.
+--outer--
