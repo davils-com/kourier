@@ -1,0 +1,113 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+
+# What the pipeline of Kourier does. Every key overrides a default of
+# actions/plan/defaults.yml in davils-com/kotlin-workflow; a key that is not there stops the run.
+version: 1
+gradle:
+  args: ["--stacktrace"]
+
+check:
+  tasks: [check]
+  reproducible:
+    clean-tasks:
+      - ":kourier-core:clean"
+      - ":kourier-smtp:clean"
+      - ":kourier-imap:clean"
+      - ":kourier-testing:clean"
+    tasks:
+      - ":kourier-core:jar"
+      - ":kourier-smtp:jar"
+      - ":kourier-imap:jar"
+      - ":kourier-testing:jar"
+    artifacts:
+      - "kourier-core/build/libs/*.jar"
+      - "kourier-smtp/build/libs/*.jar"
+      - "kourier-imap/build/libs/*.jar"
+      - "kourier-testing/build/libs/*.jar"
+
+policy:
+  # The integration tests of kourier-smtp and kourier-imap start Mailpit and Dovecot in Docker, so the
+  # pipeline runs on Linux only.
+  push-develop:
+    stages: [check, snapshot]
+    os: [ubuntu-latest]
+    overrides:
+      check:
+        reproducible: { enabled: true }
+  push-main:
+    os: [ubuntu-latest]
+    overrides:
+      check:
+        reproducible: { enabled: true }
+  tag:
+    os: [ubuntu-latest]
+
+security:
+  gradle:
+    tasks: ["kreateAssurance"]
+  dependency-submission:
+    enabled: false
+
+publish:
+  build-tasks: [assemble]
+  tasks:
+    - ":kourier-core:publishAllPublicationsToDavilsRepository"
+    - ":kourier-smtp:publishAllPublicationsToDavilsRepository"
+    - ":kourier-imap:publishAllPublicationsToDavilsRepository"
+    - ":kourier-testing:publishAllPublicationsToDavilsRepository"
+    - ":kourier-bom:publishAllPublicationsToDavilsRepository"
+
+snapshot:
+  # Kourier's own build makes every build without a release tag a snapshot.
+  kreate-snapshot: false
+
+release:
+  publications:
+    discovery: explicit
+    list:
+      - path: com/davils/kourier-core
+        artifact: kourier-core
+        task: ":kourier-core:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kourier-smtp
+        artifact: kourier-smtp
+        task: ":kourier-smtp:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kourier-imap
+        artifact: kourier-imap
+        task: ":kourier-imap:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kourier-testing
+        artifact: kourier-testing
+        task: ":kourier-testing:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kourier-bom
+        artifact: kourier-bom
+        task: ":kourier-bom:publishMavenPublicationToDavilsRepository"
+  attest:
+    subjects:
+      - "kourier-core/build/libs/*.jar"
+      - "kourier-smtp/build/libs/*.jar"
+      - "kourier-imap/build/libs/*.jar"
+      - "kourier-testing/build/libs/*.jar"
+  github-release:
+    enabled: false
+
+# How a pull request of Dependabot repairs itself, see CONTRIBUTING.md, "Changing a Dependency".
+dependencies:
+  lock:
+    invocations:
+      - ["kreateResolveAndLockAll", "--write-locks", "--no-configuration-cache"]
+  verification:
+    tasks: [check]
