@@ -8,3 +8,6 @@
 
 # The wrapper script is run by a POSIX shell, including on Windows under Git Bash.
 gradlew text eol=lf
+
+# Test messages keep their CRLF line ends, which RFC 5322 requires.
+*.eml -text
