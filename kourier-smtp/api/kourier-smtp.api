@@ -1,0 +1,625 @@
+public abstract interface com/davils/kourier/smtp/SmtpClient : com/davils/kourier/core/lifecycle/MailClient {
+	public abstract fun send (Lcom/davils/kourier/smtp/message/Mail;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kourier/smtp/SmtpClientsKt {
+	public static final fun smtpClient (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)Lcom/davils/kourier/smtp/SmtpClient;
+}
+
+public abstract interface com/davils/kourier/smtp/SmtpEvent : com/davils/konfetti/core/Event {
+	public abstract fun getServer ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpEvent$Delivered : com/davils/kourier/smtp/SmtpEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;II)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempts ()I
+	public final fun getMessageId ()Ljava/lang/String;
+	public final fun getRecipients ()I
+	public fun getServer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpEvent$Failed : com/davils/kourier/smtp/SmtpEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempts ()I
+	public final fun getFailure ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getMessageId ()Ljava/lang/String;
+	public fun getServer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpEvent$Refused : com/davils/kourier/smtp/SmtpEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessageId ()Ljava/lang/String;
+	public fun getServer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpEvent$Rejected : com/davils/kourier/smtp/SmtpEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getMessageId ()Ljava/lang/String;
+	public fun getServer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpEvent$SessionClosed : com/davils/kourier/smtp/SmtpEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getServer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpEvent$SessionFailed : com/davils/kourier/smtp/SmtpEvent {
+	public fun <init> (Ljava/lang/String;Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public fun getServer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpEvent$SessionOpened : com/davils/kourier/smtp/SmtpEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getServer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpMetricNames {
+	public static final field EVENTS_REJECTED Ljava/lang/String;
+	public static final field INSTANCE Lcom/davils/kourier/smtp/SmtpMetricNames;
+	public static final field MESSAGES Ljava/lang/String;
+	public static final field MESSAGE_SIZE Ljava/lang/String;
+	public static final field RECIPIENTS Ljava/lang/String;
+	public static final field SEND_DURATION Ljava/lang/String;
+	public static final field SESSIONS Ljava/lang/String;
+	public static final field SESSIONS_ACTIVE Ljava/lang/String;
+	public static final field SESSIONS_IDLE Ljava/lang/String;
+	public static final field STATE Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/SmtpTopics {
+	public static final field INSTANCE Lcom/davils/kourier/smtp/SmtpTopics;
+	public final fun getEVENTS ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kourier/smtp/SmtpViolationCodes {
+	public static final field INSTANCE Lcom/davils/kourier/smtp/SmtpViolationCodes;
+	public final fun getINSECURE_CREDENTIALS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_CREDENTIALS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_DURATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_HELO_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_HOST-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_MESSAGES_PER_SESSION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_POOL_SIZE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_TLS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPLAINTEXT-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpClientBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kourier/smtp/builder/SmtpClientBuilder$Companion;
+	public static final field DEFAULT_NAME Ljava/lang/String;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	protected fun assemble ()Lcom/davils/kourier/smtp/builder/SmtpClientConfiguration;
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getCredentials ()Lcom/davils/kourier/core/auth/MailCredentials;
+	public final fun getDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPool ()Lcom/davils/kourier/smtp/builder/SmtpPool;
+	public final fun getResilience ()Lcom/davils/kontinuity/policy/Policy;
+	public final fun getServer ()Lcom/davils/kourier/smtp/builder/SmtpServer;
+	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTimeouts ()Lcom/davils/kourier/smtp/builder/SmtpTimeouts;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun pool (Lkotlin/jvm/functions/Function1;)V
+	public final fun server (Lkotlin/jvm/functions/Function1;)V
+	public final fun setClock (Lkotlin/time/Clock;)V
+	public final fun setCredentials (Lcom/davils/kourier/core/auth/MailCredentials;)V
+	public final fun setDispatcher (Lkotlinx/coroutines/CoroutineDispatcher;)V
+	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
+	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
+	public final fun setFailures (Lcom/davils/knot/failure/FailureHandler;)V
+	public final fun setLogger (Lcom/davils/kheck/api/Logger;)V
+	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setPool (Lcom/davils/kourier/smtp/builder/SmtpPool;)V
+	public final fun setResilience (Lcom/davils/kontinuity/policy/Policy;)V
+	public final fun setServer (Lcom/davils/kourier/smtp/builder/SmtpServer;)V
+	public final fun setShutdown (Lcom/davils/knot/shutdown/Shutdown;)V
+	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
+	public final fun setTimeouts (Lcom/davils/kourier/smtp/builder/SmtpTimeouts;)V
+	public final fun setTracer (Lcom/davils/kollect/core/trace/Tracer;)V
+	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpClientBuilder$Companion {
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpClientConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getCredentials ()Lcom/davils/kourier/core/auth/MailCredentials;
+	public final fun getDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPool ()Lcom/davils/kourier/smtp/builder/SmtpPool;
+	public final fun getResilience ()Lcom/davils/kontinuity/policy/Policy;
+	public final fun getServer ()Lcom/davils/kourier/smtp/builder/SmtpServer;
+	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTimeouts ()Lcom/davils/kourier/smtp/builder/SmtpTimeouts;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpPool : com/davils/kore/core/validation/Validatable {
+	public final fun getIdleTimeout-UwyO8pc ()J
+	public final fun getMaxLifetime-UwyO8pc ()J
+	public final fun getMaxMessagesPerSession ()I
+	public final fun getMaxSessions ()I
+	public final fun getValidateAfter-UwyO8pc ()J
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpPoolBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kourier/smtp/builder/SmtpPoolBuilder$Companion;
+	public static final field DEFAULT_MAX_MESSAGES_PER_SESSION I
+	public static final field DEFAULT_MAX_SESSIONS I
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	protected fun assemble ()Lcom/davils/kourier/smtp/builder/SmtpPool;
+	public final fun getIdleTimeout-UwyO8pc ()J
+	public final fun getMaxLifetime-UwyO8pc ()J
+	public final fun getMaxMessagesPerSession ()I
+	public final fun getMaxSessions ()I
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getValidateAfter-UwyO8pc ()J
+	public final fun setIdleTimeout-LRDsOJo (J)V
+	public final fun setMaxLifetime-LRDsOJo (J)V
+	public final fun setMaxMessagesPerSession (I)V
+	public final fun setMaxSessions (I)V
+	public final fun setValidateAfter-LRDsOJo (J)V
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpPoolBuilder$Companion {
+	public final fun getDEFAULT_IDLE_TIMEOUT-UwyO8pc ()J
+	public final fun getDEFAULT_MAX_LIFETIME-UwyO8pc ()J
+	public final fun getDEFAULT_VALIDATE_AFTER-UwyO8pc ()J
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpServer : com/davils/kore/core/validation/Validatable {
+	public final fun getHeloName ()Ljava/lang/String;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPort-KoCe0UA ()I
+	public final fun getSecurity ()Lcom/davils/kourier/core/security/MailSecurity;
+	public final fun getTls ()Lcom/davils/krypt/tls/TlsContext;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpServerBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kourier/smtp/builder/SmtpServerBuilder$Companion;
+	public static final field DEFAULT_HELO_NAME Ljava/lang/String;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	protected fun assemble ()Lcom/davils/kourier/smtp/builder/SmtpServer;
+	public final fun getHeloName ()Ljava/lang/String;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPort-QijQQSI ()Lcom/davils/konnect/core/port/Port;
+	public final fun getSecurity ()Lcom/davils/kourier/core/security/MailSecurity;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getTls ()Lcom/davils/krypt/tls/TlsContext;
+	public final fun setHeloName (Ljava/lang/String;)V
+	public final fun setHost (Ljava/lang/String;)V
+	public final fun setPort-C26YtsI (Lcom/davils/konnect/core/port/Port;)V
+	public final fun setSecurity (Lcom/davils/kourier/core/security/MailSecurity;)V
+	public final fun setTls (Lcom/davils/krypt/tls/TlsContext;)V
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpServerBuilder$Companion {
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpTimeouts : com/davils/kore/core/validation/Validatable {
+	public final fun getAttempt-UwyO8pc ()J
+	public final fun getCommand-UwyO8pc ()J
+	public final fun getConnect-UwyO8pc ()J
+	public final fun getData-UwyO8pc ()J
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpTimeoutsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kourier/smtp/builder/SmtpTimeoutsBuilder$Companion;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	protected fun assemble ()Lcom/davils/kourier/smtp/builder/SmtpTimeouts;
+	public final fun getAttempt-UwyO8pc ()J
+	public final fun getCommand-UwyO8pc ()J
+	public final fun getConnect-UwyO8pc ()J
+	public final fun getData-UwyO8pc ()J
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun setAttempt-LRDsOJo (J)V
+	public final fun setCommand-LRDsOJo (J)V
+	public final fun setConnect-LRDsOJo (J)V
+	public final fun setData-LRDsOJo (J)V
+}
+
+public final class com/davils/kourier/smtp/builder/SmtpTimeoutsBuilder$Companion {
+	public final fun getDEFAULT_ATTEMPT-UwyO8pc ()J
+	public final fun getDEFAULT_COMMAND-UwyO8pc ()J
+	public final fun getDEFAULT_CONNECT-UwyO8pc ()J
+	public final fun getDEFAULT_DATA-UwyO8pc ()J
+}
+
+public final class com/davils/kourier/smtp/message/Mail : com/davils/kore/core/validation/Validatable {
+	public final fun getAttachments ()Ljava/util/List;
+	public final fun getBcc ()Ljava/util/List;
+	public final fun getCc ()Ljava/util/List;
+	public final fun getFrom ()Lcom/davils/kourier/core/address/MailAddress;
+	public final fun getHeaders ()Ljava/util/List;
+	public final fun getHtml ()Ljava/lang/String;
+	public final fun getInlines ()Ljava/util/List;
+	public final fun getMessageId ()Ljava/lang/String;
+	public final fun getPriority ()Lcom/davils/kourier/smtp/message/MailPriority;
+	public final fun getRecipients ()Ljava/util/List;
+	public final fun getReplyTo ()Ljava/util/List;
+	public final fun getSender ()Lcom/davils/kourier/core/address/MailAddress;
+	public final fun getSubject ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTo ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kourier/smtp/message/MailAttachment {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContent ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType-zr4JfLk ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/message/MailBuilder : com/davils/kore/core/dsl/Builder {
+	public final fun attach-x1aIlnw (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;)V
+	public final fun bcc (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun bcc$default (Lcom/davils/kourier/smtp/message/MailBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public fun build ()Lcom/davils/kourier/smtp/message/Mail;
+	public synthetic fun build ()Ljava/lang/Object;
+	public final fun cc (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun cc$default (Lcom/davils/kourier/smtp/message/MailBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun from (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun from$default (Lcom/davils/kourier/smtp/message/MailBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun getHtml ()Ljava/lang/String;
+	public final fun getMessageId ()Ljava/lang/String;
+	public final fun getPriority ()Lcom/davils/kourier/smtp/message/MailPriority;
+	public final fun getSubject ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun header (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun inline-x1aIlnw (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;)V
+	public final fun replyTo (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun replyTo$default (Lcom/davils/kourier/smtp/message/MailBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun sender (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun sender$default (Lcom/davils/kourier/smtp/message/MailBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun setHtml (Ljava/lang/String;)V
+	public final fun setMessageId (Ljava/lang/String;)V
+	public final fun setPriority (Lcom/davils/kourier/smtp/message/MailPriority;)V
+	public final fun setSubject (Ljava/lang/String;)V
+	public final fun setText (Ljava/lang/String;)V
+	public final fun to (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun to$default (Lcom/davils/kourier/smtp/message/MailBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun validate ()Lcom/davils/kore/core/validation/report/ValidationReport;
+}
+
+public final class com/davils/kourier/smtp/message/MailHeader {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/message/MailInline {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContent ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getContentId ()Ljava/lang/String;
+	public final fun getType-zr4JfLk ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/message/MailPriority : java/lang/Enum {
+	public static final field High Lcom/davils/kourier/smtp/message/MailPriority;
+	public static final field Low Lcom/davils/kourier/smtp/message/MailPriority;
+	public static final field Normal Lcom/davils/kourier/smtp/message/MailPriority;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kourier/smtp/message/MailPriority;
+	public static fun values ()[Lcom/davils/kourier/smtp/message/MailPriority;
+}
+
+public final class com/davils/kourier/smtp/message/MailViolationCodes {
+	public static final field INSTANCE Lcom/davils/kourier/smtp/message/MailViolationCodes;
+	public final fun getHEADER_INJECTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ADDRESS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ATTACHMENT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_CONTENT_ID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_CONTENT_TYPE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_HEADER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_MESSAGE_ID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getNO_BODY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getNO_RECIPIENT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getRESERVED_HEADER-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/message/MailsKt {
+	public static final fun mail (Lkotlin/jvm/functions/Function1;)Lcom/davils/kourier/smtp/message/Mail;
+}
+
+public abstract interface com/davils/kourier/smtp/outcome/SmtpFailure {
+	public abstract fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public abstract fun isTransient ()Z
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$Ambiguous : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$AuthenticationFailed : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Lcom/davils/kourier/smtp/protocol/SmtpReply;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReply ()Lcom/davils/kourier/smtp/protocol/SmtpReply;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$AuthenticationUnavailable : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$ConnectionFailed : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$ConnectionLost : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$InternationalUnsupported : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public static final field INSTANCE Lcom/davils/kourier/smtp/outcome/SmtpFailure$InternationalUnsupported;
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$MessageRejected : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Lcom/davils/kourier/smtp/protocol/SmtpReply;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReply ()Lcom/davils/kourier/smtp/protocol/SmtpReply;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$MessageTooLarge : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (JJ)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getLimit ()J
+	public final fun getSize ()J
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$ProtocolViolation : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$RecipientsRejected : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getRejections ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$SenderRejected : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Lcom/davils/kourier/smtp/protocol/SmtpReply;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReply ()Lcom/davils/kourier/smtp/protocol/SmtpReply;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$ServiceUnavailable : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Lcom/davils/kourier/smtp/protocol/SmtpReply;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReply ()Lcom/davils/kourier/smtp/protocol/SmtpReply;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$TimedOut : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$TlsFailed : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public fun <init> (Lcom/davils/kourier/core/security/TlsFailure;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kourier/core/security/TlsFailure;
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public fun hashCode ()I
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailure$TlsUnavailable : com/davils/kourier/smtp/outcome/SmtpFailure {
+	public static final field INSTANCE Lcom/davils/kourier/smtp/outcome/SmtpFailure$TlsUnavailable;
+	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpFailureKind : java/lang/Enum {
+	public static final field Ambiguous Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field AuthenticationFailed Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field AuthenticationUnavailable Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field ConnectionFailed Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field ConnectionLost Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field InternationalUnsupported Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field MessageRejected Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field MessageTooLarge Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field ProtocolViolation Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field RecipientsRejected Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field SenderRejected Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field ServiceUnavailable Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field TimedOut Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field TlsFailed Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static final field TlsUnavailable Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+	public static fun values ()[Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpRecipientRejection {
+	public fun <init> (Lcom/davils/kourier/core/address/MailAddress;Lcom/davils/kourier/smtp/protocol/SmtpReply;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRecipient ()Lcom/davils/kourier/core/address/MailAddress;
+	public final fun getReply ()Lcom/davils/kourier/smtp/protocol/SmtpReply;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface com/davils/kourier/smtp/outcome/SmtpSendResult {
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpSendResult$Closed : com/davils/kourier/smtp/outcome/SmtpSendResult {
+	public static final field INSTANCE Lcom/davils/kourier/smtp/outcome/SmtpSendResult$Closed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpSendResult$Delivered : com/davils/kourier/smtp/outcome/SmtpSendResult {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccepted ()Ljava/util/List;
+	public final fun getAttempts ()I
+	public final fun getMessageId ()Ljava/lang/String;
+	public final fun getRejected ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpSendResult$Failed : com/davils/kourier/smtp/outcome/SmtpSendResult {
+	public fun <init> (Lcom/davils/kourier/smtp/outcome/SmtpFailure;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempts ()I
+	public final fun getFailure ()Lcom/davils/kourier/smtp/outcome/SmtpFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpSendResult$Refused : com/davils/kourier/smtp/outcome/SmtpSendResult {
+	public fun <init> (Lcom/davils/kontinuity/core/CallRejectedException;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRejection ()Lcom/davils/kontinuity/core/CallRejectedException;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/outcome/SmtpSendResult$Rejected : com/davils/kourier/smtp/outcome/SmtpSendResult {
+	public fun <init> (Lcom/davils/kourier/smtp/outcome/SmtpFailure;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempts ()I
+	public final fun getFailure ()Lcom/davils/kourier/smtp/outcome/SmtpFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/protocol/SmtpReply {
+	public fun <init> (ILjava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()I
+	public final fun getEnhancedStatus ()Ljava/lang/String;
+	public final fun getLines ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isPermanent ()Z
+	public final fun isSuccess ()Z
+	public final fun isTransient ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kourier/smtp/resilience/SmtpResilienceKt {
+	public static final fun getSmtpRecordedFailures ()Lcom/davils/kontinuity/core/filter/FailureFilter;
+	public static final fun getSmtpRetryableFailures ()Lcom/davils/kontinuity/core/filter/FailureFilter;
+}
+
