@@ -1,0 +1,156 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kourier.smtp.pool
+
+import com.davils.kourier.smtp.builder.SmtpPool
+import com.davils.kourier.smtp.mime.RenderedMail
+import com.davils.kourier.smtp.session.DeliveryOutcome
+import com.davils.kourier.smtp.session.SessionOpening
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.decrementAndFetch
+import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.time.TimeSource
+
+@OptIn(ExperimentalAtomicApi::class)
+internal class SessionPool(
+    private val settings: SmtpPool,
+    private val opener: suspend () -> SessionOpening,
+    private val timeSource: TimeSource.WithComparableMarks,
+    private val listener: PoolListener,
+) {
+    private val permits = Semaphore(settings.maxSessions)
+
+    private val lock = Mutex()
+
+    private val idle = ArrayDeque<PooledSession>()
+
+    private val idleCount = AtomicInt(0)
+
+    private val closed = AtomicBoolean(false)
+
+    val activeSessions: Int get() = settings.maxSessions - permits.availablePermits
+
+    val idleSessions: Int get() = idleCount.load()
+
+    suspend fun deliver(mail: RenderedMail): DeliveryOutcome = permits.withPermit {
+        when (val borrowing = borrow()) {
+            is Borrowing.Ready -> deliverOn(borrowing.pooled, mail)
+            is Borrowing.Refused -> DeliveryOutcome.Failed(borrowing.failure, isSessionUsable = false)
+        }
+    }
+
+    suspend fun evictIdle() {
+        val stale = lock.withLock { removed { pooled -> isStale(pooled) } }
+        stale.forEach { pooled -> discard(pooled) }
+    }
+
+    suspend fun close() {
+        closed.store(true)
+        val remaining = lock.withLock { removed { true } }
+        remaining.forEach { pooled -> discard(pooled) }
+    }
+
+    @Suppress("SuspendFunSwallowedCancellation")
+    private suspend fun deliverOn(pooled: PooledSession, mail: RenderedMail): DeliveryOutcome {
+        val outcome = try {
+            pooled.session.deliver(mail)
+        } catch (cancelled: CancellationException) {
+            abandon(pooled)
+            throw cancelled
+        }
+        release(used(pooled), outcome.isSessionUsable)
+        return outcome
+    }
+
+    private suspend fun borrow(): Borrowing {
+        val reusable = reusable() ?: return opened()
+        return Borrowing.Ready(reusable)
+    }
+
+    private suspend fun reusable(): PooledSession? {
+        var candidate = takeIdle()
+        while (candidate != null && !isUsable(candidate)) {
+            discard(candidate)
+            candidate = takeIdle()
+        }
+        return candidate
+    }
+
+    private suspend fun takeIdle(): PooledSession? {
+        val taken = lock.withLock { idle.removeLastOrNull() } ?: return null
+        idleCount.decrementAndFetch()
+        return taken
+    }
+
+    private suspend fun opened(): Borrowing = when (val opening = opener()) {
+        is SessionOpening.Opened -> {
+            listener.opened()
+            val now = timeSource.markNow()
+            Borrowing.Ready(PooledSession(session = opening.session, openedAt = now, releasedAt = now, messages = 0))
+        }
+
+        is SessionOpening.Failed -> {
+            listener.failed(opening.failure)
+            Borrowing.Refused(opening.failure)
+        }
+    }
+
+    private suspend fun release(pooled: PooledSession, isUsable: Boolean) {
+        val isKept = isUsable && !closed.load() && pooled.messages < settings.maxMessagesPerSession
+        if (!isKept) {
+            discard(pooled)
+            return
+        }
+        lock.withLock { idle.addLast(pooled) }
+        idleCount.incrementAndFetch()
+    }
+
+    private fun removed(predicate: (PooledSession) -> Boolean): List<PooledSession> {
+        val selected = idle.filter(predicate)
+        idle.removeAll(selected)
+        idleCount.addAndFetch(-selected.size)
+        return selected
+    }
+
+    private suspend fun isUsable(pooled: PooledSession): Boolean =
+        isFresh(pooled) && (pooled.releasedAt.elapsedNow() < settings.validateAfter || pooled.session.probe())
+
+    private fun used(pooled: PooledSession): PooledSession =
+        pooled.copy(releasedAt = timeSource.markNow(), messages = pooled.messages + 1)
+
+    private fun isFresh(pooled: PooledSession): Boolean = pooled.openedAt.elapsedNow() < settings.maxLifetime
+
+    private fun isStale(pooled: PooledSession): Boolean =
+        !isFresh(pooled) || pooled.releasedAt.elapsedNow() >= settings.idleTimeout
+
+    private suspend fun discard(pooled: PooledSession) {
+        pooled.session.quit()
+        listener.closed()
+    }
+
+    private fun abandon(pooled: PooledSession) {
+        pooled.session.close()
+        listener.closed()
+    }
+}
