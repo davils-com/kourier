@@ -1,0 +1,609 @@
+{
+    "schemaVersion": 1,
+    "standards": [
+        {
+            "id": "rfc:1870",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "SMTP Service Extension for Message Size Declaration",
+                "status": "INTERNET STANDARD",
+                "published": "November 1995",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:2045",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Multipurpose Internet Mail Extensions (MIME) Part One: Format of Internet Message Bodies",
+                "status": "DRAFT STANDARD",
+                "published": "November 1996",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC2184",
+                    "RFC2231",
+                    "RFC5335",
+                    "RFC6532"
+                ],
+                "errata": {
+                    "2586": "VERIFIED",
+                    "3442": "HELD",
+                    "3950": "REJECTED",
+                    "512": "VERIFIED",
+                    "7120": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:2046",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Multipurpose Internet Mail Extensions (MIME) Part Two: Media Types",
+                "status": "DRAFT STANDARD",
+                "published": "November 1996",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC2646",
+                    "RFC3798",
+                    "RFC5147",
+                    "RFC6657",
+                    "RFC8098"
+                ],
+                "errata": {
+                    "4609": "HELD",
+                    "507": "VERIFIED",
+                    "508": "VERIFIED",
+                    "509": "VERIFIED",
+                    "510": "VERIFIED",
+                    "511": "VERIFIED",
+                    "588": "VERIFIED",
+                    "589": "VERIFIED",
+                    "6582": "VERIFIED",
+                    "6583": "REJECTED",
+                    "6776": "HELD",
+                    "6800": "VERIFIED",
+                    "7341": "VERIFIED",
+                    "8667": "REPORTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:2047",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "MIME (Multipurpose Internet Mail Extensions) Part Three: Message Header Extensions for Non-ASCII Text",
+                "status": "DRAFT STANDARD",
+                "published": "November 1996",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC2184",
+                    "RFC2231"
+                ],
+                "errata": {
+                    "2823": "HELD",
+                    "3749": "REJECTED",
+                    "4913": "HELD",
+                    "504": "VERIFIED",
+                    "506": "VERIFIED",
+                    "5469": "HELD",
+                    "5692": "HELD"
+                }
+            }
+        },
+        {
+            "id": "rfc:2177",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "IMAP4 IDLE command",
+                "status": "PROPOSED STANDARD",
+                "published": "June 1997",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:2183",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Communicating Presentation Information in Internet Messages: The Content-Disposition Header Field",
+                "status": "PROPOSED STANDARD",
+                "published": "August 1997",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC2184",
+                    "RFC2231"
+                ],
+                "errata": {
+                    "1457": "VERIFIED",
+                    "3847": "VERIFIED",
+                    "485": "VERIFIED",
+                    "5330": "REPORTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:2231",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "MIME Parameter Value and Encoded Word Extensions: Character Sets, Languages, and Continuations",
+                "status": "PROPOSED STANDARD",
+                "published": "November 1997",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "3269": "HELD",
+                    "476": "VERIFIED",
+                    "477": "VERIFIED",
+                    "478": "VERIFIED",
+                    "5701": "REPORTED",
+                    "590": "VERIFIED",
+                    "7326": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:2920",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "SMTP Service Extension for Command Pipelining",
+                "status": "INTERNET STANDARD",
+                "published": "September 2000",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:3207",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "SMTP Service Extension for Secure SMTP over Transport Layer Security",
+                "status": "PROPOSED STANDARD",
+                "published": "February 2002",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC7817"
+                ],
+                "errata": {
+                    "324": "VERIFIED",
+                    "4442": "REJECTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:3463",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Enhanced Mail System Status Codes",
+                "status": "DRAFT STANDARD",
+                "published": "January 2003",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC3886",
+                    "RFC4468",
+                    "RFC4865",
+                    "RFC4954",
+                    "RFC5248"
+                ],
+                "errata": {
+                    "4368": "HELD"
+                }
+            }
+        },
+        {
+            "id": "rfc:3501",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "INTERNET MESSAGE ACCESS PROTOCOL - VERSION 4rev1",
+                "status": "PROPOSED STANDARD",
+                "published": "March 2003",
+                "withdrawn": true,
+                "replacedBy": [
+                    "RFC9051"
+                ],
+                "updatedBy": [
+                    "RFC4466",
+                    "RFC4469",
+                    "RFC4551",
+                    "RFC5032",
+                    "RFC5182",
+                    "RFC5738",
+                    "RFC6186",
+                    "RFC6858",
+                    "RFC7817",
+                    "RFC8314",
+                    "RFC8437",
+                    "RFC8474",
+                    "RFC8996"
+                ],
+                "errata": {
+                    "261": "VERIFIED",
+                    "3032": "VERIFIED",
+                    "3093": "HELD",
+                    "3445": "REJECTED",
+                    "6160": "HELD",
+                    "6636": "REJECTED",
+                    "6637": "HELD"
+                }
+            }
+        },
+        {
+            "id": "rfc:4315",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Internet Message Access Protocol (IMAP) - UIDPLUS extension",
+                "status": "PROPOSED STANDARD",
+                "published": "December 2005",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:4616",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "The PLAIN Simple Authentication and Security Layer (SASL) Mechanism",
+                "status": "PROPOSED STANDARD",
+                "published": "August 2006",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC8996"
+                ],
+                "errata": {
+                    "2629": "HELD",
+                    "6235": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:4954",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "SMTP Service Extension for Authentication",
+                "status": "PROPOSED STANDARD",
+                "published": "July 2007",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC5248"
+                ],
+                "errata": {
+                    "1": "VERIFIED",
+                    "1019": "HELD",
+                    "1020": "REJECTED",
+                    "1021": "VERIFIED",
+                    "1022": "VERIFIED",
+                    "4015": "VERIFIED",
+                    "5224": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:4959",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "IMAP Extension for Simple Authentication and Security Layer (SASL) Initial Client Response",
+                "status": "PROPOSED STANDARD",
+                "published": "September 2007",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "4052": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:5321",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Simple Mail Transfer Protocol",
+                "status": "DRAFT STANDARD",
+                "published": "October 2008",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC7504"
+                ],
+                "errata": {
+                    "1543": "HELD",
+                    "1683": "VERIFIED",
+                    "1820": "REJECTED",
+                    "1851": "HELD",
+                    "2467": "REJECTED",
+                    "2578": "VERIFIED",
+                    "3447": "HELD",
+                    "4055": "REJECTED",
+                    "4079": "REJECTED",
+                    "4198": "VERIFIED",
+                    "4265": "REJECTED",
+                    "4315": "HELD",
+                    "5414": "HELD",
+                    "5711": "HELD",
+                    "6561": "REJECTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:5322",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Internet Message Format",
+                "status": "DRAFT STANDARD",
+                "published": "October 2008",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC6854"
+                ],
+                "errata": {
+                    "1766": "VERIFIED",
+                    "1905": "VERIFIED",
+                    "1906": "HELD",
+                    "1908": "VERIFIED",
+                    "2104": "REJECTED",
+                    "2515": "VERIFIED",
+                    "2579": "VERIFIED",
+                    "2619": "REJECTED",
+                    "2620": "REJECTED",
+                    "2726": "HELD",
+                    "2816": "REJECTED",
+                    "2950": "HELD",
+                    "3048": "HELD",
+                    "3088": "REJECTED",
+                    "3134": "REJECTED",
+                    "3135": "HELD",
+                    "3400": "REJECTED",
+                    "3675": "REJECTED",
+                    "3979": "VERIFIED",
+                    "4692": "HELD",
+                    "5035": "REJECTED",
+                    "5712": "REJECTED",
+                    "5867": "HELD",
+                    "5905": "HELD",
+                    "5918": "HELD",
+                    "6639": "VERIFIED",
+                    "6920": "VERIFIED",
+                    "6921": "HELD",
+                    "7382": "REJECTED",
+                    "8453": "REJECTED",
+                    "8464": "REJECTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:5530",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "IMAP Response Codes",
+                "status": "PROPOSED STANDARD",
+                "published": "May 2009",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "6675": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:6152",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "SMTP Service Extension for 8-bit MIME Transport",
+                "status": "INTERNET STANDARD",
+                "published": "March 2011",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "5646": "REJECTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:6154",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "IMAP LIST Extension for Special-Use Mailboxes",
+                "status": "PROPOSED STANDARD",
+                "published": "March 2011",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "4422": "HELD",
+                    "5265": "REPORTED",
+                    "5431": "REJECTED",
+                    "5581": "REPORTED",
+                    "8601": "REJECTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:6531",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "SMTP Extension for Internationalized Email",
+                "status": "PROPOSED STANDARD",
+                "published": "February 2012",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "4996": "HELD",
+                    "7580": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:6838",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests.",
+            "snapshot": {
+                "title": "Media Type Specifications and Registration Procedures",
+                "status": "BEST CURRENT PRACTICE",
+                "published": "January 2013",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC9694"
+                ],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:6851",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Internet Message Access Protocol (IMAP) - MOVE Extension",
+                "status": "PROPOSED STANDARD",
+                "published": "January 2013",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:7628",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "A Set of Simple Authentication and Security Layer (SASL) Mechanisms for OAuth",
+                "status": "PROPOSED STANDARD",
+                "published": "September 2015",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "8564": "REPORTED",
+                    "8637": "REPORTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:7888",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "IMAP4 Non-synchronizing Literals",
+                "status": "PROPOSED STANDARD",
+                "published": "May 2016",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:822",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests.",
+            "snapshot": {
+                "title": "STANDARD FOR THE FORMAT OF ARPA INTERNET TEXT MESSAGES",
+                "status": "INTERNET STANDARD",
+                "published": "August 1982",
+                "withdrawn": true,
+                "replacedBy": [
+                    "RFC2822"
+                ],
+                "updatedBy": [
+                    "RFC1123",
+                    "RFC1138",
+                    "RFC1148",
+                    "RFC1327",
+                    "RFC2156"
+                ],
+                "errata": {
+                    "1083": "HELD",
+                    "1899": "VERIFIED",
+                    "3408": "HELD",
+                    "4584": "HELD",
+                    "7573": "REJECTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:8314",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Cleartext Considered Obsolete: Use of Transport Layer Security (TLS) for Email Submission and Access",
+                "status": "PROPOSED STANDARD",
+                "published": "January 2018",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC8997"
+                ],
+                "errata": {
+                    "5326": "REPORTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:9051",
+            "reviewedOn": "2026-12-04",
+            "note": "Initial review for Kourier 1.0.0: the behaviour named in the declared notes was checked against the code and the tests of kourier-core, kourier-smtp and kourier-imap.",
+            "snapshot": {
+                "title": "Internet Message Access Protocol (IMAP) - Version 4rev2",
+                "status": "PROPOSED STANDARD",
+                "published": "August 2021",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "6826": "HELD",
+                    "7246": "REPORTED",
+                    "7323": "VERIFIED",
+                    "7343": "REPORTED",
+                    "7518": "REPORTED",
+                    "7593": "REPORTED",
+                    "8001": "REPORTED",
+                    "8030": "VERIFIED",
+                    "8863": "VERIFIED",
+                    "9240": "HELD"
+                }
+            }
+        }
+    ]
+}
