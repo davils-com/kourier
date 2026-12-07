@@ -58,10 +58,6 @@ konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" 
 konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konfetti" }
 
 # kontinuity
-kontinuity-core = { module = "com.davils:kontinuity-core", version.ref = "kontinuity" }
-kontinuity-retry = { module = "com.davils:kontinuity-retry", version.ref = "kontinuity" }
-kontinuity-circuit-breaker = { module = "com.davils:kontinuity-circuit-breaker", version.ref = "kontinuity" }
-kontinuity-time-limiter = { module = "com.davils:kontinuity-time-limiter", version.ref = "kontinuity" }
 kontinuity-policy = { module = "com.davils:kontinuity-policy", version.ref = "kontinuity" }
 
 # krypt
