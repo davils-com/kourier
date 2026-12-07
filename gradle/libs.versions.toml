@@ -33,7 +33,9 @@ kotest = "6.2.7"
 testcontainers = "2.0.5"
 
 # classpath patches to fix vulnerabilities
+#noinspection UnusedVersionCatalogEntry
 tooling-jackson = "2.23.0"
+#noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
 
 [libraries]
