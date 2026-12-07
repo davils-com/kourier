@@ -18,7 +18,7 @@ Kourier logs through the API of [kheck](https://github.com/davils-com/kheck), re
 failure handler of [Knot](https://github.com/davils-com/knot) and drains and closes its clients in the coordinated
 shutdown of Knot, all in `kourier-core` without optional modules. Metrics go to
 [kollect](https://github.com/davils-com/kollect), events to [konfetti](https://github.com/davils-com/konfetti) and
-resilience comes from [kontinuity](https://github.com/davils-com/kontinuity). Kourier is written for Kotlin 2.4 or
+resilience comes from [kontinuity](https://github.com/davils-com/kontinuity). Kourier is written for Kotlin 2.5 or
 newer and requires JDK 25.
 
 ## Installation
