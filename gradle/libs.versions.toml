@@ -17,8 +17,6 @@
 [versions]
 kotlin = "2.4.21"
 kreate = "5.6.3"
-
-# davils
 kore = "2.6.0"
 kheck = "2.0.0"
 knot = "2.0.0"
@@ -27,18 +25,14 @@ konfetti = "1.2.0"
 kontinuity = "1.2.1"
 krypt = "1.2.1"
 konnect = "1.2.1"
-
-# kotlinx
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
 datetime = "0.8.0"
 serialization = "1.12.0"
-
-# testing
 kotest = "6.2.7"
 testcontainers = "2.0.5"
 
-# classpath patches to fix vulnerabilities, read by kourier.tool-classpaths
+# classpath patches to fix vulnerabilities
 tooling-jackson = "2.23.0"
 tooling-bouncycastle = "1.87"
 
