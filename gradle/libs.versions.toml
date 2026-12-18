@@ -32,7 +32,7 @@ konnect = "1.2.1"
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
 datetime = "0.8.0"
-serialization = "1.12.0"
+serialization = "1.13.0"
 
 # testing
 kotest = "6.2.7"
