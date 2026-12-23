@@ -61,9 +61,6 @@ kreate {
         trust {
             enabled = true
             includeBuildscript = true
-            // Lowered from the default of 24 for the release of 2.0.0 only, which takes kotlinx-datetime 0.9.1 on the day
-            // it was published. Remove this line after the release.
-            freshReleaseHours = 8
         }
 
         confusion {
