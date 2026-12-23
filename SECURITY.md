@@ -6,7 +6,8 @@ Security fixes are released for the latest minor version of the current major re
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.x   | Yes       |
+| 2.0.x   | Yes       |
+| < 2.0   | No        |
 
 ## Reporting a Vulnerability
 
@@ -49,6 +50,9 @@ The following are **not** vulnerabilities in Kourier:
 ## Known Limitations
 
 - The lookup of host names uses the blocking resolver of the JDK, on a view of `Dispatchers.IO` limited to four threads.
+- `mailTls` offers TLS 1.2 and the classical groups X25519, P-256 and P-384 after the hybrid post-quantum ones, so that
+  it reaches public mail servers. Whoever records a session with a server that knows no hybrid group could decrypt it
+  with a quantum computer later. Set `namedGroups` to the hybrid groups to refuse such servers.
 - Kourier does not sign or encrypt mail with S/MIME or OpenPGP.
 
 ## Verifying a Release
@@ -57,7 +61,7 @@ Releases are published to `https://repo.davils.com/releases` and signed with the
 carries a signed build provenance attestation made by the GitHub Actions run that built it:
 
 ```bash
-gh attestation verify kourier-smtp-1.0.0.jar --repo davils-com/kourier --signer-repo davils-com/kotlin-workflow
+gh attestation verify kourier-smtp-2.0.0.jar --repo davils-com/kourier --signer-repo davils-com/kotlin-workflow
 ```
 
 Snapshots in `https://repo.davils.com/snapshots` are neither signed nor attested and are not meant for production.

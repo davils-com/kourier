@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.0 - 2026-12-23
+
+Built with Kotlin 2.5.0, Kreate 5.12.0 and Gradle 9.9.4 on Kore 3.4.1, Knot 4.0.0, kollect 3.0.0, konfetti 2.1.1,
+kontinuity 3.0.0, krypt 2.0.0, Konnect 2.1.0 and kotlinx-datetime 0.9.1; the pipeline runs kotlin-workflow 2.2.0.
+
+### Changed
+
+- **Breaking: the logging API moved from kheck-api to kore-kheck.** `kourier-core` depends on `com.davils:kore-kheck`
+  of Kore 3.4.1 instead of `com.davils:kheck-api` 2.0.0, so `SmtpClientBuilder.logger`, `ImapClientBuilder.logger`,
+  the `logger` of their configurations and `LogWriter` take a `com.davils.kore.kheck.Logger`. The records, levels,
+  fields and child loggers are those of 1.0.0.
+- **Breaking: Kourier builds on the current majors of the Davils libraries,** whose types appear in its API: Kore 3.4.1,
+  Knot 4.0.0, kollect 3.0.0, konfetti 2.1.1, kontinuity 3.0.0, krypt 2.0.0 and Konnect 2.1.0. An application moves to
+  these versions together with Kourier.
+- **`mailTls` names the groups of its key exchange.** krypt 2.0.0 offers only hybrid post-quantum groups by default,
+  which TLS 1.2 and many public mail servers do not know. `mailTls` offers `SecP384r1MLKEM1024`, `X25519MLKEM768` and
+  `SecP256r1MLKEM768` first, as far as the JDK has them, and X25519, P-256 and P-384 after them, so it still reaches
+  these servers. X448 and P-521, which krypt 1 offered as well, are no longer offered.
+- **Breaking: `mailTls` takes the trust settings as its own parameter,** `trust`, between `crypto` and `configure`.
+  Source code compiles unchanged; a compiled caller is compiled again.
+- **The TLS contexts of `TestTls` agree only on a hybrid key exchange,** the default of krypt 2.0.0, so a peer in a test
+  must offer one as well.
+- **Kourier is compiled with Kotlin 2.5.0 for language and API version 2.5**, so a consumer needs Kotlin 2.5 or newer.
+- **Kourier takes part in local development with Kreate 5.12.0.** A build of an upstream Davils library installed with
+  `kreateLocalPublish` on the same machine replaces the release; the pipeline runs kotlin-workflow 2.2.0, which
+  removes the trust rule for local builds before every CI build.
+- **The pipeline checks on Linux, Windows and macOS**: `check` with the integration tests against Mailpit and Dovecot in
+  Docker on Linux, the unit tests on Windows and macOS.
+
+### Fixed
+
+- **`mailTls` accepts trust anchors and pins of the caller.** A `trust` block inside the block of `mailTls` was always
+  refused, because `mailTls` had declared the trust already. Pass the settings as `mailTls(crypto, trust = { ... })`.
+
+### Migration
+
+- The logging API moved from kheck-api to kore-kheck: replace the dependency `com.davils:kheck-api` with
+  `com.davils:kore-kheck` 3.4.1 or later and the imports `com.davils.kheck.api` → `com.davils.kore.kheck`. A logger
+  from kheck 3.0.0 or later implements this API.
+- A client whose `tls` comes from `mailTls` needs no change. A `TlsContext` the application builds itself with
+  `tls(TlsRole.Client, crypto)` offers only hybrid groups since krypt 2.0.0 and fails the handshake with a mail server
+  that has none. Build it with `mailTls`, or name the classical groups, which `isTls12Enabled` needs in any case:
+  `namedGroups = listOf(NamedGroup.X25519MlKem768, NamedGroup.X25519, NamedGroup.Secp256r1, NamedGroup.Secp384r1)`.
+- To refuse servers without a post-quantum key exchange, set `namedGroups = listOf(NamedGroup.X25519MlKem768)` in the
+  block of `mailTls`.
+
 ## 1.0.0 - 2026-12-04
 
 ### Added

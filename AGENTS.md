@@ -3,15 +3,15 @@
 Binding rules for every agent and every person working in this repository. Kourier is the mail library of Davils:
 a pooled, resilient SMTP client and a pooled, resilient IMAP client in Kotlin on the JVM, whose every operation
 suspends and never blocks a thread. It is built on Kore, the foundation library of Davils, and follows its rules; it
-logs through kheck, reports unexpected failures to Knot, shuts down with Knot, measures with kollect, publishes with
-konfetti and resists failures with kontinuity. It is published under the Apache License 2.0 and is built to the
-standard it is used for, with security first.
+logs through `kore-kheck`, the logging API of Kore that kheck implements, reports unexpected failures to Knot, shuts
+down with Knot, measures with kollect, publishes with konfetti and resists failures with kontinuity. It is published
+under the Apache License 2.0 and is built to the standard it is used for, with security first.
 
 ## Repository
 
 | Module | Artifact | Purpose |
 |---|---|---|
-| `kourier-core` | `com.davils:kourier-core` | What every mail client shares: addresses, credentials, content types, the TLS setup, the suspending transport on NIO2 and `SSLEngine`, the life cycle, logging through kheck, failure reporting to Knot and the shutdown of clients through Knot |
+| `kourier-core` | `com.davils:kourier-core` | What every mail client shares: addresses, credentials, content types, the TLS setup, the suspending transport on NIO2 and `SSLEngine`, the life cycle, logging through `kore-kheck`, failure reporting to Knot and the shutdown of clients through Knot |
 | `kourier-smtp` | `com.davils:kourier-smtp` | The SMTP client: protocol, authentication, MIME rendering, session pool, resilience, telemetry |
 | `kourier-imap` | `com.davils:kourier-imap` | The IMAP client: protocol, authentication, mailboxes, search, fetch, MIME parsing, watches, session pool, resilience, telemetry |
 | `kourier-testing` | `com.davils:kourier-testing` | Test support: a recording SMTP client, an in-memory IMAP client, test mails and messages, a throwaway test PKI; never on a production class path |
@@ -112,7 +112,9 @@ Kourier is built so that a mistake fails closed.
 - **No injection.** Values that reach a command or a header are checked for line breaks and NUL characters and sent
   as quoted strings or literals; bytes a server sends before a STARTTLS handshake fail the upgrade.
 - **TLS by default.** Credentials are never sent without TLS, host names are always verified, and a connection without
-  encryption is a warning of the configuration.
+  encryption is a warning of the configuration. `mailTls` names its groups itself: the hybrid post-quantum groups first,
+  then X25519, P-256 and P-384 for public mail servers and TLS 1.2. The classical groups never move ahead of the hybrid
+  ones.
 - **Never repeat an unknown write.** A change whose outcome is unknown because the connection broke is reported as
   ambiguous and never retried.
 - **Secure randomness only.** No `java.util.Random`, `kotlin.random.Random` or `ThreadLocalRandom`; message ids and
@@ -155,7 +157,7 @@ Kourier is built so that a mistake fails closed.
   | `kourier.docs` | Dokka |
   | `kourier.publish` | The POM, the release guard and the Davils repository |
   | `kourier.archives` | The legal files and the manifest of every archive |
-  | `kourier.tool-classpaths` | The version floors on the class paths of the build tools |
+  | `kourier.tool-classpaths` | The version floors on the class paths of the build tools and the replacement of lz4-java on those of Detekt |
   | `kourier.changelog` | The changelog check |
   | `kourier.license-header` | The license header check |
   | `kourier.standards` | The review of the RFCs Kourier implements, recorded in `standards.lock` |
@@ -165,13 +167,14 @@ Kourier is built so that a mistake fails closed.
   composing plugin.
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains and of Davils (Kore, kheck, Knot,
   kollect, konfetti, kontinuity, krypt, Konnect) may be added when they are needed; every other dependency needs the
-  approval of a maintainer. Logging (kheck-api), failure reporting (knot-failure) and shutdown (knot-shutdown) are
+  approval of a maintainer. Logging (kore-kheck), failure reporting (knot-failure) and shutdown (knot-shutdown) are
   direct dependencies of `kourier-core`, never optional modules. The Davils libraries share one Kore: their versions
   are chosen so that they resolve to the same Kore.
 - Only `repo.davils.com` serves `com.davils` and its subgroups, through `exclusiveContent`. Everything else comes
   from Maven Central, except the Gradle plugins `kotlin-dsl`, `kotlinx-benchmark-plugin` and
   `kotest-framework-plugin-gradle`, which only the Gradle Plugin Portal has. Nothing is ever resolved from
-  `mavenLocal()`.
+  `mavenLocal()`; a local build installed by `kreateLocalPublish` comes only through the repository the Kreate
+  settings plugin declares, and only while local mode is on, never in CI.
 - After a dependency changes, refresh the locks and the verification metadata and review what changed:
 
   ```bash
@@ -184,10 +187,14 @@ Kourier is built so that a mistake fails closed.
 
 - Kourier builds only with released versions of Kreate and Kore. `gradle/verification-metadata.xml` trusts `com.davils` artifacts
   only by the signature of the Davils release key `36F578E8AD2D4391E0FA6C18154C625FAD370063`; a snapshot of Kreate or Kore is
-  never put into the catalog, and no trust rule for unsigned snapshots is ever added.
+  never put into the catalog. The one exception for unsigned builds is the exact trust rule of Kreate for
+  `-local-SNAPSHOT` builds, which the pipeline removes before every CI build; no other trust rule for unsigned or
+  snapshot artifacts is ever added.
 - A finding of the assurance gate that is a known, harmless property of a dependency gets an `ignore` rule in
   `build-logic/src/main/kotlin/kourier.assurance.gradle.kts`, with a reason, the exact module and an expiry date no more
   than six months ahead. CRITICAL and HIGH findings can never be ignored.
+- The pipeline runs kotlin-workflow, pinned to a released commit. `.github/kotlin-workflow.yml` runs `check` with Docker
+  on Linux and only `unitTest` on Windows and macOS, so a unit test never needs Docker or depends on the host.
 
 ## Public API
 

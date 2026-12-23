@@ -8,18 +8,18 @@ under the [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
 |---|---|---|
-| `kourier-core` | `com.davils:kourier-core` | Addresses, credentials, content types, the TLS setup of mail clients, the suspending transport, logging through kheck, failure reporting and the graceful shutdown of mail clients through Knot |
+| `kourier-core` | `com.davils:kourier-core` | Addresses, credentials, content types, the TLS setup of mail clients, the suspending transport, logging through `kore-kheck`, failure reporting and the graceful shutdown of mail clients through Knot |
 | `kourier-smtp` | `com.davils:kourier-smtp` | The SMTP client: STARTTLS and implicit TLS, PLAIN, LOGIN and XOAUTH2, SMTPUTF8, MIME rendering, a session pool, retries, a circuit breaker and a time limit |
 | `kourier-imap` | `com.davils:kourier-imap` | The IMAP client: mailboxes, search, summaries, MIME parsing, flags, copy, move, append, expunge and watches with IDLE or polling |
 | `kourier-testing` | `com.davils:kourier-testing` | A recording SMTP client, an in-memory IMAP client, test mails and messages and a throwaway test PKI; keep it out of production class paths |
 | `kourier-bom` | `com.davils:kourier-bom` | One version for every Kourier module |
 
-Kourier logs through the API of [kheck](https://github.com/davils-com/kheck), reports unexpected failures to the
-failure handler of [Knot](https://github.com/davils-com/knot) and drains and closes its clients in the coordinated
-shutdown of Knot, all in `kourier-core` without optional modules. Metrics go to
-[kollect](https://github.com/davils-com/kollect), events to [konfetti](https://github.com/davils-com/konfetti) and
-resilience comes from [kontinuity](https://github.com/davils-com/kontinuity). Kourier is written for Kotlin 2.5 or
-newer and requires JDK 25.
+Kourier logs through `com.davils:kore-kheck`, the logging API of [Kore](https://github.com/davils-com/kore) that
+[kheck](https://github.com/davils-com/kheck) implements, reports unexpected failures to the failure handler of
+[Knot](https://github.com/davils-com/knot) and drains and closes its clients in the coordinated shutdown of Knot, all
+in `kourier-core` without optional modules. Metrics go to [kollect](https://github.com/davils-com/kollect), events to
+[konfetti](https://github.com/davils-com/konfetti) and resilience comes from
+[kontinuity](https://github.com/davils-com/kontinuity). Kourier is written for Kotlin 2.5 or newer and requires JDK 25.
 
 ## Installation
 
@@ -41,7 +41,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:kourier-bom:1.0.0"))
+    implementation(platform("com.davils:kourier-bom:2.0.0"))
     implementation("com.davils:kourier-smtp")
     implementation("com.davils:kourier-imap")
     testImplementation("com.davils:kourier-testing")
@@ -77,7 +77,24 @@ four attempts with exponential backoff, opens a circuit breaker on repeated tran
 to `timeouts.attempt`; `resilience = ...` replaces it with a kontinuity `Policy` of your own.
 
 `mailTls` trusts the certificate authorities of the system and accepts TLS 1.2 and 1.3; the host name is always
-verified. Credentials are never sent without TLS, and no mail content, header value or secret is ever logged.
+verified. It prefers the hybrid post-quantum key exchanges and falls back to X25519, P-256 and P-384, because TLS 1.2
+and many public mail servers know nothing else. To refuse such a server, offer the hybrid groups only:
+
+```kotlin
+tls = mailTls(Crypto()) { namedGroups = listOf(NamedGroup.X25519MlKem768) }
+```
+
+A mail server with a certificate of a private authority needs its anchor; without the authorities of the system, set
+`isSystemIncluded` to false as well:
+
+```kotlin
+tls = mailTls(Crypto(), trust = { anchors = listOf(TrustAnchor.of(root)) })
+```
+
+A `TlsContext` built with `tls(TlsRole.Client, crypto)` of krypt offers only hybrid groups unless it names others, so it
+reaches a server without them only with classical `namedGroups`.
+
+Credentials are never sent without TLS, and no mail content, header value or secret is ever logged.
 
 ## Reading mail
 
