@@ -146,24 +146,34 @@ internal class ImapTelemetry(private val configuration: ImapClientConfiguration,
 
     private fun concluded(operation: ImapOperation, result: ImapResult<*>) {
         when (result) {
-            is ImapResult.Success -> counted(operation, SUCCEEDED)
-
-            is ImapResult.Rejected -> concluded(operation, REJECTED) {
-                ImapEvent.Rejected(server, operation, result.failure.kind)
+            is ImapResult.Success -> {
+                counted(operation, SUCCEEDED)
             }
 
-            is ImapResult.Failed -> concluded(operation, FAILED) {
-                ImapEvent.Failed(
-                    server = server,
-                    operation = operation,
-                    failure = result.failure.kind,
-                    attempts = result.attempts,
-                )
+            is ImapResult.Rejected -> {
+                concluded(operation, REJECTED) {
+                    ImapEvent.Rejected(server, operation, result.failure.kind)
+                }
             }
 
-            is ImapResult.Refused -> concluded(operation, REFUSED) { ImapEvent.Refused(server, operation) }
+            is ImapResult.Failed -> {
+                concluded(operation, FAILED) {
+                    ImapEvent.Failed(
+                        server = server,
+                        operation = operation,
+                        failure = result.failure.kind,
+                        attempts = result.attempts,
+                    )
+                }
+            }
 
-            is ImapResult.Closed -> closedOn(operation)
+            is ImapResult.Refused -> {
+                concluded(operation, REFUSED) { ImapEvent.Refused(server, operation) }
+            }
+
+            is ImapResult.Closed -> {
+                closedOn(operation)
+            }
         }
     }
 

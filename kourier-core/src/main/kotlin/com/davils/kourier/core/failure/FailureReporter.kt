@@ -16,11 +16,11 @@
 
 package com.davils.kourier.core.failure
 
-import com.davils.kheck.api.LogLevel
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.failure.FailureOrigin
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
+import com.davils.kore.kheck.LogLevel
 import com.davils.kourier.core.log.LogWriter
 import kotlinx.coroutines.CoroutineExceptionHandler
 

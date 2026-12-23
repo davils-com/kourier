@@ -15,37 +15,50 @@
 #
 
 [versions]
+# kotlin and build
 kotlin = "2.5.0"
-kreate = "5.7.2"
-kore = "2.6.0"
-kheck = "2.0.0"
-knot = "2.0.0"
-kollect = "1.2.0"
-konfetti = "1.2.0"
-kontinuity = "1.2.1"
-krypt = "1.2.1"
-konnect = "1.2.1"
+kreate = "5.12.0"
+
+# davils; they share one Kore, so their versions are chosen together
+kore = "3.4.1"
+knot = "4.0.0"
+kollect = "3.0.0"
+konfetti = "2.1.1"
+kontinuity = "3.0.0"
+krypt = "2.0.0"
+konnect = "2.1.0"
+
+# kotlinx
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
-datetime = "0.8.0"
-serialization = "1.12.0"
+datetime = "0.9.1"
+serialization = "1.13.0"
+
+# the version of the Kotest plugin that Kreate brings along; both move together
 kotest = "6.2.7"
+
+# real mail servers for the integration tests, never on a published class path
 testcontainers = "2.0.5"
 
-# classpath patches to fix vulnerabilities
+# classpath patches to fix vulnerabilities, read by kourier.tool-classpaths
 #noinspection UnusedVersionCatalogEntry
-tooling-jackson = "2.23.0"
+tooling-jackson = "2.23.1"
 #noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
+#noinspection UnusedVersionCatalogEntry
+tooling-opentelemetry = "1.69.1"
+#noinspection UnusedVersionCatalogEntry
+tooling-guava = "33.8.0-jre"
+#noinspection UnusedVersionCatalogEntry
+tooling-lz4 = "1.16.0"
 
 [libraries]
 # kore
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
+# the logging API the clients write their records to
+kore-kheck = { module = "com.davils:kore-kheck", version.ref = "kore" }
+# read by kourier.testing for every unit test suite as well
 kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
-
-# kheck
-kheck-api = { module = "com.davils:kheck-api", version.ref = "kheck" }
-kheck-testing = { module = "com.davils:kheck-testing", version.ref = "kheck" }
 
 # knot
 knot-shutdown = { module = "com.davils:knot-shutdown", version.ref = "knot" }
@@ -62,7 +75,7 @@ konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konf
 # kontinuity
 kontinuity-policy = { module = "com.davils:kontinuity-policy", version.ref = "kontinuity" }
 
-# krypt
+# krypt: tls for the clients, the others for the test PKI of kourier-testing
 krypt-core = { module = "com.davils:krypt-core", version.ref = "krypt" }
 krypt-tls = { module = "com.davils:krypt-tls", version.ref = "krypt" }
 krypt-keystore = { module = "com.davils:krypt-keystore", version.ref = "krypt" }

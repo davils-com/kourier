@@ -16,8 +16,8 @@
 
 package com.davils.kourier.smtp.telemetry
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 import com.davils.kourier.core.lifecycle.MailClientState
 import com.davils.kourier.core.log.LogWriter
 import com.davils.kourier.smtp.SmtpEvent

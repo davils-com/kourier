@@ -132,7 +132,15 @@ public class Mail internal constructor(builder: MailBuilder) : Validatable {
      *
      * @since 1.0.0
      */
-    public val recipients: List<MailAddress> get() = (to + cc + bcc).distinctBy { recipient -> recipient.address }
+    public val recipients: List<MailAddress>
+        get() {
+            val addressed = buildList {
+                addAll(to)
+                addAll(cc)
+                addAll(bcc)
+            }
+            return addressed.distinctBy { recipient -> recipient.address }
+        }
 
     override fun ValidationScope.validate() {
         checkFrom()

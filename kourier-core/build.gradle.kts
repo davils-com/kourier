@@ -26,7 +26,7 @@ kreate {
 
 dependencies {
     api(libs.kore.core)
-    api(libs.kheck.api)
+    api(libs.kore.kheck)
     api(libs.knot.shutdown)
     api(libs.knot.failure)
     api(libs.kollect.core)
@@ -45,7 +45,6 @@ val testConfigurations = setOf("unitTestImplementation", "integrationTestImpleme
 
 configurations.matching { it.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(libs.kotlinx.coroutines.test.get()))
-    dependencies.add(project.dependencies.create(libs.kheck.testing.get()))
     dependencies.add(project.dependencies.create(libs.knot.testing.get()))
     dependencies.add(project.dependencies.create(libs.konfetti.testing.get()))
 }

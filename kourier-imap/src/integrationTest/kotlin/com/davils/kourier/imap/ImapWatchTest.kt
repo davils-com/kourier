@@ -61,7 +61,7 @@ class ImapWatchTest : FunSpec({
                     val watch = mailbox.watch()
                     val watched = async { withTimeout(PATIENCE) { watch.take(IDLE_CHANGES).toList() } }
                     delay(SETTLE)
-                    val ref = checkNotNull(mailbox.append(testImapMessage()).valueOrNull?.ref)
+                    val ref = checkNotNull(checkNotNull(mailbox.append(testImapMessage()).valueOrNull).ref)
                     delay(STEP)
                     val set = ImapMessageSet.of(ref)
                     mailbox.addFlags(set, setOf(ImapFlag.FLAGGED))

@@ -24,8 +24,8 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
 import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
 
 @OptIn(ExperimentalAtomicApi::class)
 internal class WatchRegistry(private val limit: Int) {
@@ -41,12 +41,12 @@ internal class WatchRegistry(private val limit: Int) {
 
     fun enter(): Boolean {
         if (active.incrementAndFetch() <= limit) return true
-        active.decrementAndFetch()
+        active -= 1
         return false
     }
 
     fun leave() {
-        active.decrementAndFetch()
+        active -= 1
     }
 
     suspend fun <T> guarded(session: ImapSession, block: suspend () -> T): T = coroutineScope {

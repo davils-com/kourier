@@ -64,7 +64,11 @@ internal object InMemoryStructures {
                 content = inline.content,
             )
         }
-        val parts = texts + files + inlines
+        val parts = buildList {
+            addAll(texts)
+            addAll(files)
+            addAll(inlines)
+        }
         return parts.mapIndexed { index, part ->
             ImapPart(section = "${index + 1}", type = part.type, filename = part.filename, content = part.content)
         }

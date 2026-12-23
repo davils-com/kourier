@@ -47,7 +47,7 @@ class ImapMimeTest : FunSpec({
         test("is parsed into its text, html, attachments and inlines") {
             val mail = imap(dovecot.implicit()) { client ->
                 val mailbox = client.freshMailbox()
-                val ref = checkNotNull(mailbox.append(Messages.of(INCIDENT)).valueOrNull?.ref)
+                val ref = checkNotNull(checkNotNull(mailbox.append(Messages.of(INCIDENT)).valueOrNull).ref)
                 mailbox.message(ref).valueOrNull
             }.shouldNotBeNull()
 
@@ -77,7 +77,7 @@ class ImapMimeTest : FunSpec({
         test("is described by its envelope and body structure") {
             val summary = imap(dovecot.implicit()) { client ->
                 val mailbox = client.freshMailbox()
-                val ref = checkNotNull(mailbox.append(Messages.of(INCIDENT)).valueOrNull?.ref)
+                val ref = checkNotNull(checkNotNull(mailbox.append(Messages.of(INCIDENT)).valueOrNull).ref)
                 val summaries = mailbox.summaries(ImapMessageSet.of(ref)).valueOrNull
                 summaries.orEmpty().single()
             }
@@ -105,7 +105,7 @@ class ImapMimeTest : FunSpec({
         test("hands out a single decoded part") {
             val part = imap(dovecot.implicit()) { client ->
                 val mailbox = client.freshMailbox()
-                val ref = checkNotNull(mailbox.append(Messages.of(INCIDENT)).valueOrNull?.ref)
+                val ref = checkNotNull(checkNotNull(mailbox.append(Messages.of(INCIDENT)).valueOrNull).ref)
                 mailbox.part(ref, "2").valueOrNull
             }.shouldNotBeNull()
 

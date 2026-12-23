@@ -18,7 +18,6 @@
 
 package com.davils.kourier.imap.telemetry
 
-import com.davils.kheck.testing.RecordingLogger
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.health.Health
 import com.davils.kollect.core.health.HealthStatus
@@ -35,6 +34,7 @@ import com.davils.kourier.imap.ImapOperation
 import com.davils.kourier.imap.ImapTopics
 import com.davils.kourier.imap.builder.ImapClientBuilder
 import com.davils.kourier.imap.builder.ImapClientConfiguration
+import com.davils.kourier.imap.fixture.RecordingLogger
 import com.davils.kourier.imap.fixture.RecordingTracer
 import com.davils.kourier.imap.fixture.TLS
 import com.davils.kourier.imap.fixture.counted

@@ -59,7 +59,7 @@ class InMemoryEdgeCasesTest : FunSpec({
         test("describe html, inline parts and the reply address") {
             val client = InMemoryImapClient()
             val inbox = client.mailbox(ImapMailboxName.INBOX)
-            val ref = checkNotNull(inbox.append(htmlOnly).valueOrNull?.ref)
+            val ref = checkNotNull(checkNotNull(inbox.append(htmlOnly).valueOrNull).ref)
 
             val summaries = inbox.summaries(ImapMessageSet.of(ref)).valueOrNull
             val summary = summaries.orEmpty().single()

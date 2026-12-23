@@ -90,12 +90,13 @@ class ResponseParserTest : FunSpec({
         }
 
         test("read data with atoms, numbers, strings and nil") {
-            val data = parsed("""* LIST (\HasNoChildren \Sent) "/" NIL""").shouldBeInstanceOf<ServerResponse.Data>()
+            val response = parsed("""* LIST (\HasNoChildren \Sent) "/" NIL""")
+            val (name, values) = response.shouldBeInstanceOf<ServerResponse.Data>()
 
-            data.name shouldBe "LIST"
-            data.values[0] shouldBe ImapValue.Items(listOf(ImapValue.Atom("\\HasNoChildren"), ImapValue.Atom("\\Sent")))
-            data.values[1].textOrNull() shouldBe "/"
-            data.values[2] shouldBe ImapValue.Nil
+            name shouldBe "LIST"
+            values[0] shouldBe ImapValue.Items(listOf(ImapValue.Atom("\\HasNoChildren"), ImapValue.Atom("\\Sent")))
+            values[1].textOrNull() shouldBe "/"
+            values[2] shouldBe ImapValue.Nil
         }
 
         test("unescape quoted strings") {

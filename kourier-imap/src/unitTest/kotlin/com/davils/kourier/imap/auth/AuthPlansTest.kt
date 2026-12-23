@@ -42,17 +42,15 @@ private fun offered(vararg names: String): Capabilities = Capabilities.of(names.
 
 private fun decoded(secret: SecretText): String = Base64.decode(secret.revealText()).decodeToString()
 
-private suspend fun saslOf(credentials: MailCredentials, vararg names: String): AuthPlan.Sasl =
-    checkNotNull(AuthPlans.of(credentials, offered(*names))) as AuthPlan.Sasl
-
 class AuthPlansTest : FunSpec({
     context("passwords") {
         test("prefer plain with an initial response") {
-            val plan = saslOf(password, PLAIN, "AUTH=LOGIN", "SASL-IR")
+            val offer = offered(PLAIN, "AUTH=LOGIN", "SASL-IR")
+            val (mechanism, initial, answers) = AuthPlans.of(password, offer).shouldBeInstanceOf<AuthPlan.Sasl>()
 
-            plan.mechanism shouldBe "PLAIN"
-            decoded(checkNotNull(plan.initial)) shouldBe "\u0000$USER\u0000$SECRET"
-            plan.answers shouldBe emptyList()
+            mechanism shouldBe "PLAIN"
+            decoded(checkNotNull(initial)) shouldBe "\u0000$USER\u0000$SECRET"
+            answers shouldBe emptyList()
         }
 
         test("answer plain after a challenge without sasl-ir") {
@@ -75,10 +73,11 @@ class AuthPlansTest : FunSpec({
 
     context("tokens") {
         test("use xoauth2 when it is offered") {
-            val plan = AuthPlans.of(oauth, offered("AUTH=XOAUTH2", "SASL-IR")).shouldBeInstanceOf<AuthPlan.Sasl>()
+            val offer = offered("AUTH=XOAUTH2", "SASL-IR")
+            val (mechanism, initial) = AuthPlans.of(oauth, offer).shouldBeInstanceOf<AuthPlan.Sasl>()
 
-            plan.mechanism shouldBe "XOAUTH2"
-            decoded(checkNotNull(plan.initial)) shouldBe "user=kourier\u0001auth=Bearer t0ken\u0001\u0001"
+            mechanism shouldBe "XOAUTH2"
+            decoded(checkNotNull(initial)) shouldBe "user=kourier\u0001auth=Bearer t0ken\u0001\u0001"
             AuthPlans.of(oauth, offered(PLAIN)).shouldBeNull()
         }
     }

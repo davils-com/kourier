@@ -66,14 +66,14 @@ internal object SearchEncoding {
         is ImapSearch.Subject -> atoms("SUBJECT") + ImapArgument.Text(search.text)
         is ImapSearch.Body -> atoms("BODY") + ImapArgument.Text(search.text)
         is ImapSearch.Text -> atoms("TEXT") + ImapArgument.Text(search.text)
-        is ImapSearch.Header -> atoms("HEADER") + ImapArgument.Text(search.name) + ImapArgument.Text(search.text)
+        is ImapSearch.Header -> header(search)
         is ImapSearch.Received -> atoms(RECEIVED.getValue(search.relation), ImapDates.format(search.date))
         is ImapSearch.Sent -> atoms(SENT.getValue(search.relation), ImapDates.format(search.date))
         is ImapSearch.Larger -> atoms("LARGER", search.size.bytes.toString())
         is ImapSearch.Smaller -> atoms("SMALLER", search.size.bytes.toString())
         is ImapSearch.Uids -> uids(search)
         is ImapSearch.Not -> atoms("NOT") + grouped(search.criterion)
-        is ImapSearch.Or -> atoms("OR") + grouped(search.left) + grouped(search.right)
+        is ImapSearch.Or -> either(search)
         is ImapSearch.And -> grouped(search)
     }
 
@@ -83,6 +83,18 @@ internal object SearchEncoding {
         if (keyword != null) return atoms(keyword)
         val name = "KEYWORD".takeIf { search.isSet } ?: "UNKEYWORD"
         return atoms(name, search.flag.value)
+    }
+
+    private fun header(search: ImapSearch.Header): List<ImapArgument> = buildList {
+        addAll(atoms("HEADER"))
+        add(ImapArgument.Text(search.name))
+        add(ImapArgument.Text(search.text))
+    }
+
+    private fun either(search: ImapSearch.Or): List<ImapArgument> = buildList {
+        addAll(atoms("OR"))
+        addAll(grouped(search.left))
+        addAll(grouped(search.right))
     }
 
     private fun uids(search: ImapSearch.Uids): List<ImapArgument> {

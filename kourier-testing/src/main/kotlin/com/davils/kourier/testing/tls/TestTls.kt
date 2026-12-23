@@ -40,6 +40,9 @@ import kotlin.time.Duration.Companion.hours
  * A throwaway public key infrastructure for tests: a root authority and a server certificate it issued for local
  * hosts, with a client TLS context that trusts only that root and a server TLS context that presents the certificate.
  *
+ * Both contexts keep the default groups of krypt, so they agree only on a hybrid post-quantum key exchange; a peer in a
+ * test, such as a server in a container, must offer one as well.
+ *
  * Never use it outside tests: the keys live in memory and the root is trusted by nothing else.
  *
  * @property pins the pin of the key of [certificate], for clients that pin the server.

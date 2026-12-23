@@ -79,12 +79,13 @@ internal class TlsChannel(
     }
 
     override fun close() {
-        runCatching { engine.closeOutbound() }
+        val _ = runCatching { engine.closeOutbound() }
         plain.close()
     }
 
     private suspend fun stepped(): Boolean {
-        when (engine.handshakeStatus) {
+        val status: HandshakeStatus = engine.handshakeStatus
+        when (status) {
             HandshakeStatus.NEED_WRAP -> wrapped(EMPTY)
             HandshakeStatus.NEED_UNWRAP, HandshakeStatus.NEED_UNWRAP_AGAIN -> handshakeRead()
             HandshakeStatus.NEED_TASK -> delegated()
@@ -121,7 +122,8 @@ internal class TlsChannel(
             incoming.compact()
             application.flip()
         }
-        return when (result.status) {
+        val status: SSLEngineResult.Status = result.status
+        return when (status) {
             SSLEngineResult.Status.OK -> true
             SSLEngineResult.Status.BUFFER_UNDERFLOW -> received()
             SSLEngineResult.Status.BUFFER_OVERFLOW -> enlargedApplication()
@@ -145,7 +147,8 @@ internal class TlsChannel(
     private suspend fun wrapped(source: ByteBuffer) {
         outgoing.clear()
         val result = guarded { engine.wrap(source, outgoing) }
-        when (result.status) {
+        val status: SSLEngineResult.Status = result.status
+        when (status) {
             SSLEngineResult.Status.OK -> flushed()
             SSLEngineResult.Status.BUFFER_OVERFLOW -> outgoing = ByteBuffer.allocate(grown(outgoing.capacity()))
             SSLEngineResult.Status.BUFFER_UNDERFLOW, SSLEngineResult.Status.CLOSED -> closed()

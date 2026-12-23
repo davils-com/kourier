@@ -22,7 +22,7 @@ import com.davils.kourier.imap.protocol.ImapProtocolException
 internal object UidSets {
     fun of(uids: Collection<ImapUid>): String {
         val sorted = uids.mapTo(sortedSetOf(), ImapUid::value)
-        val ranges = sorted.fold(emptyList<LongRange>(), ::extended)
+        val ranges = sorted.fold(emptyList(), ::extended)
         return ranges.joinToString(separator = ",", transform = ::rangeOf)
     }
 

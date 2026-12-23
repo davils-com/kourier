@@ -26,7 +26,6 @@ import com.davils.kourier.imap.mailbox.ImapMailboxName
 import com.davils.kourier.imap.mailbox.ImapMailboxStatus
 import com.davils.kourier.imap.protocol.command.ImapArgument
 import com.davils.kourier.imap.protocol.command.ImapCommand
-import com.davils.kourier.imap.protocol.value.items
 import com.davils.kourier.imap.session.ImapSession
 
 internal object MailboxActions {

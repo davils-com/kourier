@@ -18,9 +18,8 @@
 
 package com.davils.kourier.core.log
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.testing.RecordingLogger
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue

@@ -18,15 +18,15 @@
 
 package com.davils.kourier.smtp.telemetry
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.record.LogValue
-import com.davils.kheck.testing.LoggedEvent
-import com.davils.kheck.testing.RecordingLogger
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.record.LogValue
 import com.davils.kourier.core.lifecycle.MailClientState
 import com.davils.kourier.core.log.LogWriter
 import com.davils.kourier.smtp.SmtpEvent
+import com.davils.kourier.smtp.fixture.RecordingLogger
+import com.davils.kourier.smtp.fixture.RecordingLogger.LoggedEvent
 import com.davils.kourier.smtp.outcome.SmtpFailureKind
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -122,7 +122,12 @@ class SmtpLogTest : FunSpec({
             val log = SmtpLog(LogWriter(Logger.None), SERVER)
 
             log.changed(MailClientState.Closed)
-            (sessions + delivered + refusals).forEach(log::record)
+            val events = buildList {
+                addAll(sessions)
+                add(delivered)
+                addAll(refusals)
+            }
+            events.forEach(log::record)
 
             log.isLogging shouldBe false
         }

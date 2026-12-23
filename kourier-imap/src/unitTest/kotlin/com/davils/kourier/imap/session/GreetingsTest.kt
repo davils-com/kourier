@@ -37,11 +37,11 @@ private fun accepted(line: String): Greeting.Accepted = Greetings.of(parsed(line
 class GreetingsTest : FunSpec({
     context("greetings") {
         test("accept a server with or without capabilities") {
-            val ready = accepted("* OK [CAPABILITY IMAP4rev1 STARTTLS] ready")
+            val (capabilities, isPreAuthenticated) = accepted("* OK [CAPABILITY IMAP4rev1 STARTTLS] ready")
             val bare = accepted("* OK ready")
 
-            ready.capabilities?.isStartTlsOffered shouldBe true
-            ready.isPreAuthenticated shouldBe false
+            capabilities?.isStartTlsOffered shouldBe true
+            isPreAuthenticated shouldBe false
             bare.capabilities.shouldBeNull()
         }
 

@@ -18,7 +18,7 @@ package com.davils.kourier.smtp.runtime
 
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 @OptIn(ExperimentalAtomicApi::class)
 internal class AttemptCounter {
@@ -27,6 +27,6 @@ internal class AttemptCounter {
     val attempts: Int get() = count.load()
 
     fun started() {
-        count.incrementAndFetch()
+        count += 1
     }
 }

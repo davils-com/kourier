@@ -18,16 +18,16 @@
 
 package com.davils.kourier.imap.telemetry
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.record.LogValue
-import com.davils.kheck.testing.LoggedEvent
-import com.davils.kheck.testing.RecordingLogger
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.record.LogValue
 import com.davils.kourier.core.lifecycle.MailClientState
 import com.davils.kourier.core.log.LogWriter
 import com.davils.kourier.imap.ImapEvent
 import com.davils.kourier.imap.ImapOperation
+import com.davils.kourier.imap.fixture.RecordingLogger
+import com.davils.kourier.imap.fixture.RecordingLogger.LoggedEvent
 import com.davils.kourier.imap.mailbox.ImapMailboxName
 import com.davils.kourier.imap.outcome.ImapFailureKind
 import io.kotest.core.spec.style.FunSpec
@@ -132,7 +132,13 @@ class ImapLogTest : FunSpec({
             val log = ImapLog(LogWriter(Logger.None), SERVER)
 
             log.changed(MailClientState.Closed)
-            (sessions + operations + watches + interrupted).forEach(log::record)
+            val events = buildList {
+                addAll(sessions)
+                addAll(operations)
+                addAll(watches)
+                add(interrupted)
+            }
+            events.forEach(log::record)
 
             log.isLogging shouldBe false
         }

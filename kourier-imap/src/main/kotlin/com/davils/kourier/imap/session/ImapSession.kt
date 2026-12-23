@@ -79,14 +79,14 @@ internal class ImapSession(private val conversation: ImapConversation, val capab
 
     suspend fun probe(): Boolean = try {
         execute(ImapCommand(NOOP)).isSuccess && isUsable
-    } catch (ignored: IOException) {
+    } catch (_: IOException) {
         false
     }
 
     suspend fun logout() {
         try {
             conversation.execute(ImapCommand(LOGOUT))
-        } catch (ignored: IOException) {
+        } catch (_: IOException) {
             isUsable = false
         }
         close()

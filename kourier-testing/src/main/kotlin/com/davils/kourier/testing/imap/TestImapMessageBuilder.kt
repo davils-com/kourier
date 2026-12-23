@@ -140,7 +140,12 @@ public class TestImapMessageBuilder internal constructor() {
         if (leaves.size == 1) return leaves.single()
         val boundary = "kourier-test-boundary"
         val children = leaves.flatMap { part -> listOf("", "--$boundary") + part }
-        return listOf("Content-Type: multipart/mixed; boundary=\"$boundary\"") + children + listOf("", "--$boundary--")
+        return buildList {
+            add("Content-Type: multipart/mixed; boundary=\"$boundary\"")
+            addAll(children)
+            add("")
+            add("--$boundary--")
+        }
     }
 
     private fun textPart(type: String, content: String): List<String> = listOf(

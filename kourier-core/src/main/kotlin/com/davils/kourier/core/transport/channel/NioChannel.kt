@@ -56,7 +56,7 @@ internal class NioChannel(private val channel: AsynchronousSocketChannel) : Byte
     }
 
     override fun close() {
-        runCatching { channel.close() }
+        val _ = runCatching { channel.close() }
     }
 
     private object CountHandler : CompletionHandler<Int, CancellableContinuation<Int>> {

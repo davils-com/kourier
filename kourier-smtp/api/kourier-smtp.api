@@ -1,4 +1,4 @@
-public abstract interface com/davils/kourier/smtp/SmtpClient : com/davils/kourier/core/lifecycle/MailClient {
+public abstract interface class com/davils/kourier/smtp/SmtpClient : com/davils/kourier/core/lifecycle/MailClient {
 	public abstract fun send (Lcom/davils/kourier/smtp/message/Mail;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -6,7 +6,7 @@ public final class com/davils/kourier/smtp/SmtpClientsKt {
 	public static final fun smtpClient (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)Lcom/davils/kourier/smtp/SmtpClient;
 }
 
-public abstract interface com/davils/kourier/smtp/SmtpEvent : com/davils/konfetti/core/Event {
+public abstract interface class com/davils/kourier/smtp/SmtpEvent : com/davils/konfetti/core/Event {
 	public abstract fun getServer ()Ljava/lang/String;
 }
 
@@ -119,7 +119,7 @@ public final class com/davils/kourier/smtp/builder/SmtpClientBuilder : com/davil
 	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
-	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPool ()Lcom/davils/kourier/smtp/builder/SmtpPool;
@@ -138,7 +138,7 @@ public final class com/davils/kourier/smtp/builder/SmtpClientBuilder : com/davil
 	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
 	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
 	public final fun setFailures (Lcom/davils/knot/failure/FailureHandler;)V
-	public final fun setLogger (Lcom/davils/kheck/api/Logger;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
 	public final fun setName (Ljava/lang/String;)V
 	public final fun setPool (Lcom/davils/kourier/smtp/builder/SmtpPool;)V
@@ -161,7 +161,7 @@ public final class com/davils/kourier/smtp/builder/SmtpClientConfiguration : com
 	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
-	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPool ()Lcom/davils/kourier/smtp/builder/SmtpPool;
@@ -379,7 +379,7 @@ public final class com/davils/kourier/smtp/message/MailsKt {
 	public static final fun mail (Lkotlin/jvm/functions/Function1;)Lcom/davils/kourier/smtp/message/Mail;
 }
 
-public abstract interface com/davils/kourier/smtp/outcome/SmtpFailure {
+public abstract interface class com/davils/kourier/smtp/outcome/SmtpFailure {
 	public abstract fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
 	public abstract fun isTransient ()Z
 }
@@ -559,7 +559,7 @@ public final class com/davils/kourier/smtp/outcome/SmtpRecipientRejection {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kourier/smtp/outcome/SmtpSendResult {
+public abstract interface class com/davils/kourier/smtp/outcome/SmtpSendResult {
 }
 
 public final class com/davils/kourier/smtp/outcome/SmtpSendResult$Closed : com/davils/kourier/smtp/outcome/SmtpSendResult {

@@ -131,24 +131,34 @@ internal class SmtpTelemetry(private val configuration: SmtpClientConfiguration,
     private fun sent(mail: RenderedMail, result: SmtpSendResult) {
         sizes.record(mail.size.toDouble())
         when (result) {
-            is SmtpSendResult.Delivered -> delivered(mail, result)
-
-            is SmtpSendResult.Rejected -> concluded(REJECTED) {
-                SmtpEvent.Rejected(server, mail.messageId, result.failure.kind)
+            is SmtpSendResult.Delivered -> {
+                delivered(mail, result)
             }
 
-            is SmtpSendResult.Failed -> concluded(FAILED) {
-                SmtpEvent.Failed(
-                    server = server,
-                    messageId = mail.messageId,
-                    failure = result.failure.kind,
-                    attempts = result.attempts,
-                )
+            is SmtpSendResult.Rejected -> {
+                concluded(REJECTED) {
+                    SmtpEvent.Rejected(server, mail.messageId, result.failure.kind)
+                }
             }
 
-            is SmtpSendResult.Refused -> concluded(REFUSED) { SmtpEvent.Refused(server, mail.messageId) }
+            is SmtpSendResult.Failed -> {
+                concluded(FAILED) {
+                    SmtpEvent.Failed(
+                        server = server,
+                        messageId = mail.messageId,
+                        failure = result.failure.kind,
+                        attempts = result.attempts,
+                    )
+                }
+            }
 
-            is SmtpSendResult.Closed -> counted(messages, CLOSED)
+            is SmtpSendResult.Refused -> {
+                concluded(REFUSED) { SmtpEvent.Refused(server, mail.messageId) }
+            }
+
+            is SmtpSendResult.Closed -> {
+                counted(messages, CLOSED)
+            }
         }
     }
 

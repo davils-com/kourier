@@ -22,7 +22,6 @@ import com.davils.kourier.core.transport.channel.ChannelOpener
 import com.davils.kourier.core.transport.channel.NioChannelOpener
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlin.time.Duration
 
 /**

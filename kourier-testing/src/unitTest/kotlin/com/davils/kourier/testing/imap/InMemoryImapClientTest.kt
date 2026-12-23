@@ -227,7 +227,7 @@ class InMemoryImapClientTest : FunSpec({
                 val watch = inbox.watch()
                 val watched = async { watch.take(CHANGES).toList() }
                 yield()
-                val ref = checkNotNull(inbox.append(testImapMessage()).valueOrNull?.ref)
+                val ref = checkNotNull(checkNotNull(inbox.append(testImapMessage()).valueOrNull).ref)
                 val set = ImapMessageSet.of(ref)
                 inbox.addFlags(set, setOf(ImapFlag.SEEN))
                 inbox.delete(set)

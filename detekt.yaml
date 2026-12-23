@@ -103,11 +103,20 @@ ktlint:
   MultilineExpressionWrapping:
     active: false
 
-potential-bugs:
+coroutines:
+  # The rule asks exceptions with fields to implement StackTraceRecoverable, an experimental API, which would become part
+  # of the public type of TlsException. The fields carry the typed failure, which a recovered copy without them would
+  # lose.
+  MissingStackTraceRecoverable:
+    active: false
+
+standard-library:
   # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
   DontDowncastCollectionTypes:
     active: true
     excludes: *testSources
+
+potential-bugs:
   # Tests included: a test never needs lateinit either.
   LateinitUsage:
     active: true

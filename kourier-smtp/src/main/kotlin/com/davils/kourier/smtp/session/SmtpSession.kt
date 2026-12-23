@@ -134,7 +134,7 @@ internal class SmtpSession(
 
     private suspend fun isSuccessful(command: String): Boolean = try {
         conversation.command(command).isSuccess
-    } catch (ignored: IOException) {
+    } catch (_: IOException) {
         false
     }
 

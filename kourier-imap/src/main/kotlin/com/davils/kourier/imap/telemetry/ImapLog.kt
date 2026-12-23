@@ -16,8 +16,8 @@
 
 package com.davils.kourier.imap.telemetry
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 import com.davils.kourier.core.lifecycle.MailClientState
 import com.davils.kourier.core.log.LogWriter
 import com.davils.kourier.imap.ImapEvent
@@ -44,29 +44,47 @@ internal class ImapLog(private val log: LogWriter, private val server: String) {
     @Suppress("CyclomaticComplexMethod")
     fun record(event: ImapEvent) {
         when (event) {
-            is ImapEvent.SessionOpened -> session("Opened a session with the mail server")
+            is ImapEvent.SessionOpened -> {
+                session("Opened a session with the mail server")
+            }
 
-            is ImapEvent.SessionClosed -> session("Closed a session with the mail server")
+            is ImapEvent.SessionClosed -> {
+                session("Closed a session with the mail server")
+            }
 
-            is ImapEvent.SessionFailed -> sessionFailed(event)
+            is ImapEvent.SessionFailed -> {
+                sessionFailed(event)
+            }
 
-            is ImapEvent.Rejected -> rejected(event)
+            is ImapEvent.Rejected -> {
+                rejected(event)
+            }
 
-            is ImapEvent.Failed -> failed(event)
+            is ImapEvent.Failed -> {
+                failed(event)
+            }
 
-            is ImapEvent.Refused -> refused(event)
+            is ImapEvent.Refused -> {
+                refused(event)
+            }
 
-            is ImapEvent.WatchStarted -> watch(
-                mailbox = event.mailbox.toString(),
-                message = "Started to watch a mailbox",
-            )
+            is ImapEvent.WatchStarted -> {
+                watch(
+                    mailbox = event.mailbox.toString(),
+                    message = "Started to watch a mailbox",
+                )
+            }
 
-            is ImapEvent.WatchStopped -> watch(
-                mailbox = event.mailbox.toString(),
-                message = "Stopped watching a mailbox",
-            )
+            is ImapEvent.WatchStopped -> {
+                watch(
+                    mailbox = event.mailbox.toString(),
+                    message = "Stopped watching a mailbox",
+                )
+            }
 
-            is ImapEvent.WatchInterrupted -> interrupted(event)
+            is ImapEvent.WatchInterrupted -> {
+                interrupted(event)
+            }
         }
     }
 

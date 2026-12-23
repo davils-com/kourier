@@ -34,8 +34,8 @@ import java.io.IOException
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.TimeSource
 
 @OptIn(ExperimentalAtomicApi::class)
@@ -110,7 +110,7 @@ internal class SessionPool(
             chosen?.also { found -> idle.remove(found) }
         }
         taken ?: return null
-        idleCount.decrementAndFetch()
+        idleCount -= 1
         return taken
     }
 
@@ -133,13 +133,13 @@ internal class SessionPool(
             return
         }
         lock.withLock { idle.addLast(pooled) }
-        idleCount.incrementAndFetch()
+        idleCount += 1
     }
 
     private fun removed(predicate: (PooledSession) -> Boolean): List<PooledSession> {
         val selected = idle.filter(predicate)
         idle.removeAll(selected)
-        idleCount.addAndFetch(-selected.size)
+        idleCount -= selected.size
         return selected
     }
 

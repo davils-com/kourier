@@ -23,6 +23,10 @@ plugins {
 val libs: LibrariesForLibs = the<LibrariesForLibs>()
 val jacksonFloor: String = libs.versions.tooling.jackson.get()
 val bouncyCastleFloor: String = libs.versions.tooling.bouncycastle.get()
+val openTelemetryFloor: String = libs.versions.tooling.opentelemetry.get()
+val guavaFloor: String = libs.versions.tooling.guava.get()
+val lz4Version: String = libs.versions.tooling.lz4.get()
+val detektClasspaths: Set<String> = setOf("detekt", "detektPlugins")
 
 kreate {
     project {
@@ -31,6 +35,19 @@ kreate {
                 exclude("jackson-annotations")
             }
             floor("org.bouncycastle", bouncyCastleFloor)
+            floor("io.opentelemetry", openTelemetryFloor)
+            floor("com.google.guava", guavaFloor) {
+                exclude("failureaccess")
+                exclude("listenablefuture")
+            }
         }
+    }
+}
+
+configurations.matching { configuration -> configuration.name in detektClasspaths }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("org.lz4:lz4-java"))
+            .using(module("at.yawk.lz4:lz4-java:$lz4Version"))
+            .because("lz4-java moved to at.yawk.lz4, where its vulnerabilities are fixed")
     }
 }

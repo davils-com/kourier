@@ -19,7 +19,6 @@ package com.davils.kourier.core.transport.fixture
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
-import java.util.concurrent.CopyOnWriteArrayList
 import javax.net.ServerSocketFactory
 import kotlin.concurrent.thread
 
@@ -29,11 +28,7 @@ internal class LoopbackServer(
 ) : AutoCloseable {
     private val server: ServerSocket = factory.createServerSocket(0, BACKLOG, InetAddress.getLoopbackAddress())
 
-    private val failures = CopyOnWriteArrayList<Throwable>()
-
     val port: Int get() = server.localPort
-
-    val errors: List<Throwable> get() = failures.toList()
 
     init {
         thread(isDaemon = true, name = "loopback-accept") { accepting() }
@@ -51,7 +46,9 @@ internal class LoopbackServer(
     }
 
     private fun served(socket: Socket) {
-        socket.use { client -> runCatching { handler(client) }.onFailure { failure -> failures += failure } }
+        socket.use { client ->
+            val _ = runCatching { handler(client) }
+        }
     }
 
     private companion object {

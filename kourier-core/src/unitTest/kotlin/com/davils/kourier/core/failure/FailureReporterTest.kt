@@ -18,12 +18,12 @@
 
 package com.davils.kourier.core.failure
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.testing.RecordingLogger
 import com.davils.knot.failure.failures
 import com.davils.knot.testing.RecordingFailureSink
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 import com.davils.kourier.core.log.LogWriter
+import com.davils.kourier.core.log.RecordingLogger
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe

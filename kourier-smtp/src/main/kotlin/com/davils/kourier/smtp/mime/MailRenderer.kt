@@ -30,8 +30,12 @@ internal class MailRenderer(private val clock: Clock, private val entropy: Entro
     private val body = MimeBody(::boundary)
 
     fun render(mail: Mail): RenderedMail {
-        val isInternational = (mail.recipients + listOfNotNull(mail.from, mail.sender) + mail.replyTo)
-            .any { address -> address.isInternational }
+        val addresses = buildList {
+            addAll(mail.recipients)
+            addAll(listOfNotNull(mail.from, mail.sender))
+            addAll(mail.replyTo)
+        }
+        val isInternational = addresses.any { address -> address.isInternational }
         val messageId = mail.messageId ?: generatedId(mail.from)
         val headers = headersOf(mail, messageId, isInternational).joinToString(CRLF)
         val content = MimeText.of(body.of(mail))
@@ -76,7 +80,11 @@ internal class MailRenderer(private val clock: Clock, private val entropy: Entro
         val custom = mail.headers.map { header ->
             HeaderLines.line(name = header.name, value = HeaderEncoding.unstructured(header.value))
         }
-        return standard + priorityOf(mail.priority) + custom
+        return buildList {
+            addAll(standard)
+            addAll(priorityOf(mail.priority))
+            addAll(custom)
+        }
     }
 
     private fun priorityOf(priority: MailPriority): List<String> = when (priority) {

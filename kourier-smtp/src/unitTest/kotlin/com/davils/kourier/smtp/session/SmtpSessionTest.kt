@@ -89,9 +89,9 @@ class SmtpSessionTest : FunSpec({
 
             val outcome = outcomeOn(server, rendered(testMail { cc("ghost@example.com") }))
 
-            val delivered = outcome.shouldBeInstanceOf<DeliveryOutcome.Delivered>()
-            delivered.accepted shouldContainExactly listOf(to)
-            delivered.rejected.single().recipient shouldBe MailAddress("ghost@example.com")
+            val (accepted, rejected) = outcome.shouldBeInstanceOf<DeliveryOutcome.Delivered>()
+            accepted shouldContainExactly listOf(to)
+            rejected.single().recipient shouldBe MailAddress("ghost@example.com")
         }
     }
 

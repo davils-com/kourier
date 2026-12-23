@@ -193,7 +193,7 @@ class ImapEdgeCasesTest : FunSpec({
         test("abandons a session whose operation was cancelled") {
             imap(dovecot.implicit()) { client ->
                 val mailbox = client.freshMailbox()
-                val ref = checkNotNull(mailbox.append(large).valueOrNull?.ref)
+                val ref = checkNotNull(checkNotNull(mailbox.append(large).valueOrNull).ref)
                 repeat(times = 3) { withTimeoutOrNull(1.milliseconds) { mailbox.raw(ref) } }
 
                 mailbox.raw(ref).shouldBeInstanceOf<ImapResult.Success<*>>()

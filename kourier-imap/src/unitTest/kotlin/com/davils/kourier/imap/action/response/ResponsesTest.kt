@@ -72,8 +72,8 @@ private const val ENVELOPE: String = "(NIL \"hi\" NIL NIL NIL NIL NIL NIL NIL NI
 private const val ITEMS: String = "ENVELOPE $ENVELOPE BODYSTRUCTURE $STRUCTURE"
 private const val UNREQUESTED: Int = 9
 
-private fun fetchOf(uid: Int, items: String): String =
-    """* $uid FETCH (UID $uid FLAGS (\Seen) INTERNALDATE "01-Nov-2026 08:30:00 +0000" RFC822.SIZE 120 $items)"""
+private fun fetchOf(uid: Int): String =
+    """* $uid FETCH (UID $uid FLAGS (\Seen) INTERNALDATE "01-Nov-2026 08:30:00 +0000" RFC822.SIZE 120 $ITEMS)"""
 
 private fun data(line: String): ServerResponse.Data = parsed(line) as ServerResponse.Data
 
@@ -96,9 +96,9 @@ class ResponsesTest : FunSpec({
     context("summaries") {
         test("keep only requested messages with an envelope") {
             val result = resultOf(
-                fetchOf(SECOND, ITEMS),
-                fetchOf(1, ITEMS),
-                fetchOf(UNREQUESTED, ITEMS),
+                fetchOf(SECOND),
+                fetchOf(1),
+                fetchOf(UNREQUESTED),
                 "* 3 FETCH (FLAGS (\\Seen))",
             )
             val set = ImapMessageSet(validity, listOf(ImapUid(1L), ImapUid(2L)))

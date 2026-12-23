@@ -1,4 +1,4 @@
-public abstract interface com/davils/kourier/imap/ImapClient : com/davils/kourier/core/lifecycle/MailClient {
+public abstract interface class com/davils/kourier/imap/ImapClient : com/davils/kourier/core/lifecycle/MailClient {
 	public abstract fun create-J_xdciQ (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun delete-J_xdciQ (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun mailbox-Z-8wC2A (Ljava/lang/String;)Lcom/davils/kourier/imap/ImapMailbox;
@@ -10,7 +10,7 @@ public final class com/davils/kourier/imap/ImapClientsKt {
 	public static final fun imapClient (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)Lcom/davils/kourier/imap/ImapClient;
 }
 
-public abstract interface com/davils/kourier/imap/ImapEvent : com/davils/konfetti/core/Event {
+public abstract interface class com/davils/kourier/imap/ImapEvent : com/davils/konfetti/core/Event {
 	public abstract fun getServer ()Ljava/lang/String;
 }
 
@@ -97,13 +97,13 @@ public final class com/davils/kourier/imap/ImapEvent$WatchStopped : com/davils/k
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kourier/imap/ImapMailbox : com/davils/kourier/imap/ImapMailboxReader, com/davils/kourier/imap/ImapMailboxWriter {
+public abstract interface class com/davils/kourier/imap/ImapMailbox : com/davils/kourier/imap/ImapMailboxReader, com/davils/kourier/imap/ImapMailboxWriter {
 	public abstract fun getName-zslmTSc ()Ljava/lang/String;
 	public abstract fun status (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun watch ()Lkotlinx/coroutines/flow/Flow;
 }
 
-public abstract interface com/davils/kourier/imap/ImapMailboxReader {
+public abstract interface class com/davils/kourier/imap/ImapMailboxReader {
 	public abstract fun message (Lcom/davils/kourier/imap/message/ImapMessageRef;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun part (Lcom/davils/kourier/imap/message/ImapMessageRef;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun raw (Lcom/davils/kourier/imap/message/ImapMessageRef;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -111,7 +111,7 @@ public abstract interface com/davils/kourier/imap/ImapMailboxReader {
 	public abstract fun summaries (Lcom/davils/kourier/imap/message/ImapMessageSet;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public abstract interface com/davils/kourier/imap/ImapMailboxWriter {
+public abstract interface class com/davils/kourier/imap/ImapMailboxWriter {
 	public abstract fun addFlags (Lcom/davils/kourier/imap/message/ImapMessageSet;Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun append (Lkotlinx/io/bytestring/ByteString;Ljava/util/Set;Lkotlin/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun append$default (Lcom/davils/kourier/imap/ImapMailboxWriter;Lkotlinx/io/bytestring/ByteString;Ljava/util/Set;Lkotlin/time/Instant;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -176,7 +176,7 @@ public final class com/davils/kourier/imap/ImapViolationCodes {
 	public final fun getPLAINTEXT-J_S2PC0 ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kourier/imap/action/ActionOutcome {
+public abstract interface class com/davils/kourier/imap/action/ActionOutcome {
 }
 
 public final class com/davils/kourier/imap/action/ActionOutcome$Done : com/davils/kourier/imap/action/ActionOutcome {
@@ -207,7 +207,7 @@ public final class com/davils/kourier/imap/builder/ImapClientBuilder : com/davil
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
 	public final fun getLimits ()Lcom/davils/kourier/imap/builder/ImapLimits;
-	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPool ()Lcom/davils/kourier/imap/builder/ImapPool;
@@ -229,7 +229,7 @@ public final class com/davils/kourier/imap/builder/ImapClientBuilder : com/davil
 	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
 	public final fun setFailures (Lcom/davils/knot/failure/FailureHandler;)V
 	public final fun setLimits (Lcom/davils/kourier/imap/builder/ImapLimits;)V
-	public final fun setLogger (Lcom/davils/kheck/api/Logger;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
 	public final fun setName (Ljava/lang/String;)V
 	public final fun setPool (Lcom/davils/kourier/imap/builder/ImapPool;)V
@@ -255,7 +255,7 @@ public final class com/davils/kourier/imap/builder/ImapClientConfiguration : com
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
 	public final fun getLimits ()Lcom/davils/kourier/imap/builder/ImapLimits;
-	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPool ()Lcom/davils/kourier/imap/builder/ImapPool;
@@ -487,7 +487,7 @@ public final class com/davils/kourier/imap/message/ImapAppended {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kourier/imap/message/ImapBodyStructure {
+public abstract interface class com/davils/kourier/imap/message/ImapBodyStructure {
 	public abstract fun getParameters ()Ljava/util/Map;
 	public abstract fun getParts ()Ljava/util/List;
 	public abstract fun getSection ()Ljava/lang/String;
@@ -750,7 +750,7 @@ public final class com/davils/kourier/imap/mime/parser/MimeParser {
 	public final fun parse ([B)Lcom/davils/kourier/imap/mime/ImapMail;
 }
 
-public abstract interface com/davils/kourier/imap/outcome/ImapFailure {
+public abstract interface class com/davils/kourier/imap/outcome/ImapFailure {
 	public abstract fun getKind ()Lcom/davils/kourier/imap/outcome/ImapFailureKind;
 	public abstract fun isTransient ()Z
 }
@@ -947,7 +947,7 @@ public final class com/davils/kourier/imap/outcome/ImapFailureKind : java/lang/E
 	public static fun values ()[Lcom/davils/kourier/imap/outcome/ImapFailureKind;
 }
 
-public abstract interface com/davils/kourier/imap/outcome/ImapResult {
+public abstract interface class com/davils/kourier/imap/outcome/ImapResult {
 	public fun getValueOrNull ()Ljava/lang/Object;
 }
 
@@ -1060,7 +1060,7 @@ public final class com/davils/kourier/imap/search/ImapDateRelation : java/lang/E
 	public static fun values ()[Lcom/davils/kourier/imap/search/ImapDateRelation;
 }
 
-public abstract interface com/davils/kourier/imap/search/ImapSearch {
+public abstract interface class com/davils/kourier/imap/search/ImapSearch {
 }
 
 public final class com/davils/kourier/imap/search/ImapSearch$Address : com/davils/kourier/imap/search/ImapSearch {
@@ -1217,7 +1217,7 @@ public final class com/davils/kourier/imap/search/ImapSearchBuilderKt {
 	public static final fun searchOf (Lkotlin/jvm/functions/Function1;)Lcom/davils/kourier/imap/search/ImapSearch;
 }
 
-public abstract interface com/davils/kourier/imap/watch/ImapChange {
+public abstract interface class com/davils/kourier/imap/watch/ImapChange {
 }
 
 public final class com/davils/kourier/imap/watch/ImapChange$Arrived : com/davils/kourier/imap/watch/ImapChange {

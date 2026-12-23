@@ -16,7 +16,6 @@
 
 package com.davils.kourier.smtp.builder
 
-import com.davils.kheck.api.Logger
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.shutdown.Shutdown
 import com.davils.kollect.core.MeterRegistry
@@ -29,6 +28,7 @@ import com.davils.kore.core.random.Entropy
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.violation.ViolationCode
+import com.davils.kore.kheck.Logger
 import com.davils.kourier.core.auth.MailCredentials
 import com.davils.kourier.core.validation.MailViolations
 import com.davils.kourier.core.validation.checkCredentials

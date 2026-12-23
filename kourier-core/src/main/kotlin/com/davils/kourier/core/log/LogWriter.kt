@@ -16,15 +16,15 @@
 
 package com.davils.kourier.core.log
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.log
-import com.davils.kheck.api.record.LogEventBuilder
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.log
+import com.davils.kore.kheck.record.LogEventBuilder
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * Writes the records of a Kourier component to a [Logger] of kheck, so that a logger that fails never breaks a
@@ -80,11 +80,11 @@ public class LogWriter(public val logger: Logger = Logger.None) {
      */
     public inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
         val written = isolated { logger.log(level) { event() } }
-        if (written.isFailure) failed.incrementAndFetch()
+        if (written.isFailure) failed += 1L
     }
 
     private fun counted(): Logger {
-        failed.incrementAndFetch()
+        failed += 1L
         return Logger.None
     }
 }

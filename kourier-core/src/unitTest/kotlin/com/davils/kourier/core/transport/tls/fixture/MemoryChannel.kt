@@ -43,7 +43,7 @@ internal class MemoryChannel(input: ByteArray = ByteArray(0)) : ByteChannel {
     override suspend fun write(source: ByteBuffer) {
         val bytes = ByteArray(source.remaining())
         source.get(bytes)
-        output.write(bytes)
+        output.writeBytes(bytes)
     }
 
     override fun close() {

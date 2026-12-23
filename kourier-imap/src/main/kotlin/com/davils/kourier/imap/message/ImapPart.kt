@@ -23,7 +23,8 @@ import kotlinx.io.bytestring.ByteString
 /**
  * One decoded part of a message.
  *
- * @property section the section of the part, such as `1.2`, for reading it with [ImapMailboxReader.part].
+ * @property section the section of the part, such as `1.2`, for reading it with
+ * [com.davils.kourier.imap.ImapMailboxReader.part].
  * @property type the media type.
  * @property filename the file name, or null.
  * @property content the bytes.
@@ -31,7 +32,7 @@ import kotlinx.io.bytestring.ByteString
  */
 public class ImapPart(
     /**
-     * The section of the part, such as `1.2`, for reading it with [ImapMailboxReader.part].
+     * The section of the part, such as `1.2`, for reading it with [com.davils.kourier.imap.ImapMailboxReader.part].
      *
      * @since 1.0.0
      */

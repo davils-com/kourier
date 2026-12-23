@@ -57,7 +57,7 @@ internal class MimeHead(val raw: List<ImapHeader>, val bodyStart: Int) {
 
         private fun headersOf(text: String): List<ImapHeader> {
             val lines = text.split('\n').map { line -> line.removeSuffix("\r") }
-            val unfolded = lines.fold(emptyList<String>(), ::unfolded)
+            val unfolded = lines.fold(emptyList(), ::unfolded)
             return unfolded.mapNotNull(::headerOf)
         }
 

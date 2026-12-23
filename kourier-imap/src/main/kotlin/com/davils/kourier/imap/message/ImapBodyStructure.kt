@@ -26,7 +26,7 @@ import com.davils.kourier.imap.internal.orNone
  */
 public sealed interface ImapBodyStructure {
     /**
-     * The section of the part, such as `1.2`, for reading it with [ImapMailboxReader.part].
+     * The section of the part, such as `1.2`, for reading it with [com.davils.kourier.imap.ImapMailboxReader.part].
      *
      * @since 1.0.0
      */
@@ -56,7 +56,8 @@ public sealed interface ImapBodyStructure {
     /**
      * A part that holds content.
      *
-     * @property section the section of the part, such as `1.2`, for reading it with [ImapMailboxReader.part].
+     * @property section the section of the part, such as `1.2`, for reading it with
+     * [com.davils.kourier.imap.ImapMailboxReader.part].
      * @property type the media type.
      * @property parameters the parameters of the content type.
      * @property id the content id, or null.
@@ -154,7 +155,8 @@ public sealed interface ImapBodyStructure {
     /**
      * A part that holds other parts.
      *
-     * @property section the section of the part, such as `1.2`, for reading it with [ImapMailboxReader.part].
+     * @property section the section of the part, such as `1.2`, for reading it with
+     * [com.davils.kourier.imap.ImapMailboxReader.part].
      * @property type the media type.
      * @property parameters the parameters of the content type.
      * @property children the parts it holds.

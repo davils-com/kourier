@@ -16,6 +16,7 @@
 
 package com.davils.kourier.imap
 
+import com.davils.knot.shutdown.shutdown
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.health.Health
 import com.davils.kollect.core.health.HealthStatus
@@ -99,7 +100,7 @@ class ImapRuntimeTest : FunSpec({
         test("refuse a message larger than allowed") {
             val result = imap(dovecot.implicit(), configure = { limits { maxMessageSize = 1.kibibytes } }) { client ->
                 val mailbox = client.freshMailbox()
-                val ref = checkNotNull(mailbox.append(Messages.of("incident.eml")).valueOrNull?.ref)
+                val ref = checkNotNull(checkNotNull(mailbox.append(Messages.of("incident.eml")).valueOrNull).ref)
                 mailbox.raw(ref)
             }
 
@@ -112,7 +113,7 @@ class ImapRuntimeTest : FunSpec({
         test("refuse a message with more parts than allowed") {
             val result = imap(dovecot.implicit(), configure = { limits { maxParts = 2 } }) { client ->
                 val mailbox = client.freshMailbox()
-                val ref = checkNotNull(mailbox.append(Messages.of("incident.eml")).valueOrNull?.ref)
+                val ref = checkNotNull(checkNotNull(mailbox.append(Messages.of("incident.eml")).valueOrNull).ref)
                 mailbox.message(ref)
             }
 
@@ -133,6 +134,30 @@ class ImapRuntimeTest : FunSpec({
             failed.failure.shouldBeInstanceOf<ImapFailure.ConnectionFailed>()
             val refused = results.last().shouldBeInstanceOf<ImapResult.Refused>()
             refused.rejection.shouldBeInstanceOf<CallNotPermittedException>()
+        }
+    }
+
+    context("a client in a coordinated shutdown") {
+        test("leaves the shutdown when it is closed first") {
+            val report = coroutineScope {
+                val coordinated = shutdown(this)
+                val target = ImapTarget(closedPort(), MailSecurity.Implicit)
+                imap(target, configure = { shutdown = coordinated }) { client -> client.close() }
+                coordinated.initiate()
+            }
+
+            report.tasks shouldBe emptyList()
+        }
+
+        test("closes by hand when the shutdown has already run") {
+            val client = coroutineScope {
+                val coordinated = shutdown(this)
+                coordinated.initiate()
+                val target = ImapTarget(closedPort(), MailSecurity.Implicit)
+                imap(target, configure = { shutdown = coordinated }) { client -> client }
+            }
+
+            client.state.value shouldBe MailClientState.Closed
         }
     }
 

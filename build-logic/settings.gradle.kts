@@ -18,12 +18,42 @@
 
 pluginManagement {
     repositories {
-        gradlePluginPortal {
-            content {
-                excludeGroupAndSubgroups("com.davils")
+        val davilsReleases = maven("https://repo.davils.com/releases") {
+            name = "DavilsReleases"
+            mavenContent {
+                releasesOnly()
             }
         }
+
+        exclusiveContent {
+            forRepositories(davilsReleases)
+
+            filter {
+                includeGroupAndSubgroups("com.davils")
+            }
+        }
+
+        exclusiveContent {
+            forRepository {
+                gradlePluginPortal()
+            }
+
+            filter {
+                includeModule("org.gradle.kotlin.kotlin-dsl", "org.gradle.kotlin.kotlin-dsl.gradle.plugin")
+                includeModule("org.gradle.kotlin", "gradle-kotlin-dsl-plugins")
+            }
+        }
+
+        mavenCentral()
     }
+}
+
+plugins {
+    id("com.davils.kreate.settings") version "5.12.0"
+}
+
+pluginManagement.repositories {
+    kreateSettings.localRepository(this)
 }
 
 dependencyResolutionManagement {
@@ -44,8 +74,10 @@ dependencyResolutionManagement {
             }
         }
 
+        val kreateLocal = kreateSettings.localRepository(this)
+
         exclusiveContent {
-            forRepositories(davilsReleases, davilsSnapshots)
+            forRepositories(*listOfNotNull(davilsReleases, davilsSnapshots, kreateLocal).toTypedArray())
 
             filter {
                 includeGroupAndSubgroups("com.davils")
