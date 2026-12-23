@@ -21,8 +21,12 @@ version: 1
 gradle:
   args: ["--stacktrace"]
 
+# The integration tests start Mailpit and Dovecot in Docker through Testcontainers, which only ubuntu-latest offers
+# with Linux containers, so they run with check on the first leg. The legs on Windows and macOS run the unit tests,
+# which cover the transport, the protocols and MIME on the sockets, threads and line breaks of those hosts.
 check:
   tasks: [check]
+  secondary-tasks: [unitTest]
   reproducible:
     clean-tasks:
       - ":kourier-core:clean"
@@ -40,22 +44,22 @@ check:
       - "kourier-imap/build/libs/*.jar"
       - "kourier-testing/build/libs/*.jar"
 
+# develop, main and a tag check on Linux, Windows and macOS. kotlin-workflow makes macOS an optional runner on develop
+# and main, which holds nothing up; a tag needs every runner.
 policy:
-  # The integration tests of kourier-smtp and kourier-imap start Mailpit and Dovecot in Docker, so the
-  # pipeline runs on Linux only.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   tag:
-    os: [ubuntu-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
 
 security:
   gradle:
