@@ -59,6 +59,13 @@ public class SmtpTimeoutsBuilder internal constructor() : ValidatingBuilder<Smtp
      */
     public var attempt: Duration = DEFAULT_ATTEMPT
 
+    /**
+     * How long the provider of the credentials may take, the token of OAuth 2.0 included.
+     *
+     * @since 2.1.0
+     */
+    public var credentials: Duration = DEFAULT_CREDENTIALS
+
     override fun assemble(): SmtpTimeouts = SmtpTimeouts(this)
 
     /**
@@ -94,5 +101,12 @@ public class SmtpTimeoutsBuilder internal constructor() : ValidatingBuilder<Smtp
          * @since 1.0.0
          */
         public val DEFAULT_ATTEMPT: Duration = 15.minutes
+
+        /**
+         * The default for credentials.
+         *
+         * @since 2.1.0
+         */
+        public val DEFAULT_CREDENTIALS: Duration = 10.seconds
     }
 }

@@ -52,7 +52,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(DavilsInternal::class)
 internal class PooledSmtpClient(
@@ -85,15 +87,13 @@ internal class PooledSmtpClient(
 
     private val eviction: Job = scope.launch(reporter.coroutineHandler) { evicting() }
 
+    private val sampling: Job? = configuration.meters?.let { scope.launch(reporter.coroutineHandler) { sampling() } }
+
     private val registration: ShutdownRegistration? = configuration.shutdown?.adopt(this)
 
     override val name: String get() = configuration.name
 
     override val state: StateFlow<MailClientState> = admission.state
-
-    init {
-        telemetry.observe(pool)
-    }
 
     override suspend fun send(mail: Mail): SmtpSendResult {
         if (!admission.enter()) {
@@ -108,6 +108,17 @@ internal class PooledSmtpClient(
         }
     }
 
+    override suspend fun connect(): Outcome<Unit, SmtpFailure> {
+        if (!admission.enter()) return Outcome.Failure(SmtpFailure.ConnectionFailed(NOT_OPEN))
+        try {
+            val limit = configuration.timeouts.attempt
+            val outcome = withTimeoutOrNull(limit) { pool.connect() }
+            return outcome ?: Outcome.Failure(SmtpFailure.TimedOut("The attempt exceeded $limit"))
+        } finally {
+            admission.leave()
+        }
+    }
+
     override suspend fun drain(timeout: Duration): Boolean {
         if (admission.drain()) telemetry.changed(MailClientState.Draining)
         return admission.awaitIdle(timeout)
@@ -117,6 +128,7 @@ internal class PooledSmtpClient(
         if (!admission.close()) return
         telemetry.changed(MailClientState.Closed)
         eviction.cancelAndJoin()
+        sampling?.cancelAndJoin()
         pool.close()
         registration?.let { found -> (found as? ShutdownRegistration.Registered)?.unregister() }
     }
@@ -130,6 +142,17 @@ internal class PooledSmtpClient(
     override fun toString(): String = "SmtpClient(${configuration.name}, ${configuration.server}, ${state.value})"
 
     private fun severityOf(status: HealthStatus): Int = status.ordinal
+
+    private suspend fun sampling() {
+        try {
+            while (true) {
+                telemetry.gauges.sampled(pool)
+                delay(SAMPLING_INTERVAL)
+            }
+        } finally {
+            telemetry.gauges.forgotten()
+        }
+    }
 
     private suspend fun evicting() {
         while (true) {
@@ -193,5 +216,7 @@ internal class PooledSmtpClient(
 
     private companion object {
         private const val COMPONENT: String = "kourier-smtp"
+        private const val NOT_OPEN: String = "the client is draining or closed"
+        private val SAMPLING_INTERVAL: Duration = 5.seconds
     }
 }

@@ -54,12 +54,21 @@ public class SmtpTimeouts internal constructor(builder: SmtpTimeoutsBuilder) : V
      */
     public val attempt: Duration = builder.attempt
 
+    /**
+     * How long the provider of the credentials may take, the token of OAuth 2.0 included.
+     *
+     * @since 2.1.0
+     */
+    public val credentials: Duration = builder.credentials
+
     override fun ValidationScope.validate() {
         checkDuration(::connect, connect)
         checkDuration(::command, command)
         checkDuration(::data, data)
         checkDuration(::attempt, attempt)
+        checkDuration(::credentials, credentials)
     }
 
-    override fun toString(): String = "SmtpTimeouts(connect=$connect, command=$command, data=$data, attempt=$attempt)"
+    override fun toString(): String =
+        "SmtpTimeouts(connect=$connect, command=$command, data=$data, attempt=$attempt, credentials=$credentials)"
 }

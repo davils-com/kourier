@@ -17,6 +17,7 @@
 package com.davils.kourier.smtp.resilience
 
 import com.davils.kontinuity.core.CallTimeoutException
+import com.davils.kourier.smtp.outcome.SmtpFailure
 
 internal object SmtpFailures {
     fun isTransient(failure: Throwable): Boolean {
@@ -24,7 +25,16 @@ internal object SmtpFailures {
         return delivery.failure.isTransient
     }
 
-    fun isPermanent(failure: Throwable): Boolean {
+    fun isServerTrouble(failure: Throwable): Boolean = isTransient(failure) && !isCredentialsTrouble(failure)
+
+    fun isIgnored(failure: Throwable): Boolean = isPermanent(failure) || isCredentialsTrouble(failure)
+
+    private fun isCredentialsTrouble(failure: Throwable): Boolean {
+        val expected = failure as? SmtpDeliveryException ?: return false
+        return expected.failure is SmtpFailure.AuthenticationUnavailable
+    }
+
+    private fun isPermanent(failure: Throwable): Boolean {
         val delivery = failure as? SmtpDeliveryException ?: return false
         return !delivery.failure.isTransient
     }

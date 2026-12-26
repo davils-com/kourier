@@ -19,8 +19,10 @@
 package com.davils.kourier.smtp.auth
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kourier.core.auth.CredentialsProvider
 import com.davils.kourier.core.auth.MailCredentials
 import com.davils.kourier.smtp.fixture.FakeSmtpServer
+import com.davils.kourier.smtp.fixture.sourceOf
 import com.davils.kourier.smtp.outcome.SmtpFailure
 import com.davils.kourier.smtp.protocol.Capabilities
 import com.davils.kourier.smtp.protocol.SmtpConversation
@@ -53,11 +55,14 @@ private suspend fun secured(server: FakeSmtpServer): SmtpConversation {
     return conversation
 }
 
+private fun authenticatorOf(credentials: MailCredentials): Authenticator =
+    Authenticator(sourceOf(CredentialsProvider.of(credentials)))
+
 private suspend fun authenticated(
     credentials: MailCredentials,
     server: FakeSmtpServer,
     vararg mechanisms: String,
-): AuthOutcome = Authenticator(credentials).authenticate(secured(server), offering(*mechanisms))
+): AuthOutcome = authenticatorOf(credentials).authenticate(secured(server), offering(*mechanisms))
 
 private fun failureOf(outcome: AuthOutcome): SmtpFailure = outcome.shouldBeInstanceOf<AuthOutcome.Failed>().failure
 
@@ -129,7 +134,7 @@ class AuthenticatorTest : FunSpec({
             val server = FakeSmtpServer()
             val conversation = SmtpConversation(server.connect(), commandTimeout = 1.seconds)
 
-            val outcome = Authenticator(password).authenticate(conversation, offering(PLAIN))
+            val outcome = authenticatorOf(password).authenticate(conversation, offering(PLAIN))
 
             failureOf(outcome) shouldBe SmtpFailure.AuthenticationUnavailable("credentials are only sent over TLS")
             server.commands.shouldBeEmpty()
@@ -139,6 +144,27 @@ class AuthenticatorTest : FunSpec({
             val outcome = authenticated(password, FakeSmtpServer(), "CRAM-MD5")
 
             failureOf(outcome).shouldBeInstanceOf<SmtpFailure.AuthenticationUnavailable>()
+        }
+    }
+
+    context("a provider that fails") {
+        test("sends nothing and is reported as transient without quoting it") {
+            val server = FakeSmtpServer()
+            val source = sourceOf { error("vault said $PASSWORD") }
+
+            val outcome = Authenticator(source).authenticate(secured(server), offering(PLAIN))
+
+            failureOf(outcome) shouldBe
+                SmtpFailure.AuthenticationUnavailable("the credentials could not be fetched", isTransient = true)
+            server.commands.shouldBeEmpty()
+        }
+
+        test("is not asked without tls") {
+            val conversation = SmtpConversation(FakeSmtpServer().connect(), commandTimeout = 1.seconds)
+            val source = sourceOf { error("asked") }
+
+            failureOf(Authenticator(source).authenticate(conversation, offering(PLAIN))) shouldBe
+                SmtpFailure.AuthenticationUnavailable("credentials are only sent over TLS")
         }
     }
 

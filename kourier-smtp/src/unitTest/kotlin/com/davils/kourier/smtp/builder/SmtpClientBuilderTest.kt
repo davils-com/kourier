@@ -20,6 +20,7 @@ import com.davils.konnect.core.port.Port
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.core.validation.violation.Severity
 import com.davils.kore.core.validation.violation.ViolationCode
+import com.davils.kourier.core.auth.CredentialsProvider
 import com.davils.kourier.core.auth.MailCredentials
 import com.davils.kourier.core.security.MailSecurity
 import com.davils.kourier.smtp.SmtpViolationCodes
@@ -31,6 +32,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -53,6 +55,7 @@ private fun serverCodes(block: SmtpServerBuilder.() -> Unit): List<ViolationCode
 
 private const val HOST: String = "mail.example.com"
 private const val PASSWORD: String = "s3cret"
+private val unasked: CredentialsProvider = CredentialsProvider { error("asked") }
 
 class SmtpClientBuilderTest : FunSpec({
     context("a client configuration") {
@@ -136,6 +139,50 @@ class SmtpClientBuilderTest : FunSpec({
             }.shouldBeEmpty()
         }
 
+        test("takes a provider in place of fixed credentials and never asks it") {
+            val builder = SmtpClientBuilder()
+            builder.server {
+                host = HOST
+                tls = TLS
+            }
+            builder.credentialsProvider = unasked
+            builder.timeouts { credentials = 1.seconds }
+            val configuration = builder.build()
+
+            configuration.credentials shouldBe null
+            configuration.credentialsProvider shouldBe builder.credentialsProvider
+            configuration.timeouts.credentials shouldBe 1.seconds
+            configuration.toString() shouldContain "credentials=provider"
+        }
+
+        test("refuses a provider without tls or next to fixed credentials") {
+            clientCodes {
+                server {
+                    host = HOST
+                    security = MailSecurity.None
+                }
+                credentialsProvider = unasked
+            } shouldContainExactly listOf(SmtpViolationCodes.PLAINTEXT, SmtpViolationCodes.INSECURE_CREDENTIALS)
+            clientCodes {
+                server {
+                    host = HOST
+                    tls = TLS
+                }
+                credentials = MailCredentials.Password(USER, SecretText.of(PASSWORD))
+                credentialsProvider = unasked
+            } shouldContainExactly listOf(SmtpViolationCodes.AMBIGUOUS_CREDENTIALS)
+        }
+
+        test("refuses a time limit of the credentials that is not positive") {
+            clientCodes {
+                server {
+                    host = HOST
+                    tls = TLS
+                }
+                timeouts { credentials = Duration.ZERO }
+            } shouldContainExactly listOf(SmtpViolationCodes.INVALID_DURATION)
+        }
+
         test("without a server cannot be used") {
             shouldThrow<IllegalStateException> { SmtpClientConfiguration(SmtpClientBuilder()).server }
             shouldThrow<ValidationException> { SmtpClientBuilder().build() }
@@ -217,7 +264,8 @@ class SmtpClientBuilderTest : FunSpec({
             timeouts.attempt = 1.seconds
             val pool = SmtpPoolBuilder().build()
 
-            timeouts.build().toString() shouldBe "SmtpTimeouts(connect=10s, command=1m, data=10m, attempt=1s)"
+            timeouts.build().toString() shouldBe "SmtpTimeouts(connect=10s, command=1m, data=10m, attempt=1s, " +
+                "credentials=10s)"
             pool.toString() shouldBe
                 "SmtpPool(maxSessions=4, maxMessagesPerSession=100, " +
                 "idleTimeout=30s, maxLifetime=10m, validateAfter=5s)"

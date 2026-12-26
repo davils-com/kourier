@@ -14,10 +14,14 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kourier.smtp.fixture
 
 import com.davils.kollect.core.meterRegistry
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.testing.TestClock
+import com.davils.kourier.core.auth.CredentialsSource
 import com.davils.kourier.smtp.builder.SmtpClientBuilder
 import com.davils.kourier.smtp.builder.SmtpClientConfiguration
 import com.davils.kourier.smtp.resilience.DefaultResilience
@@ -40,7 +44,14 @@ internal class ClientSetup(
 
     val configuration: SmtpClientConfiguration = configurationOf(scope, block)
 
-    private val opener = openerOf(server)
+    private val opener = openerOf(
+        server = server,
+        source = CredentialsSource.ofOrNull(
+            credentials = configuration.credentials,
+            provider = configuration.credentialsProvider,
+            timeout = configuration.timeouts.credentials,
+        ),
+    )
 
     val client = PooledSmtpClient(
         configuration = configuration,

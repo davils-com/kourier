@@ -23,6 +23,9 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
 private val transient = SmtpDeliveryException(SmtpFailure.ConnectionLost("reset"))
+private val unfetched = SmtpDeliveryException(
+    SmtpFailure.AuthenticationUnavailable("the credentials could not be fetched", isTransient = true),
+)
 private val permanent = SmtpDeliveryException(SmtpFailure.TlsUnavailable)
 
 class SmtpResilienceTest : FunSpec({
@@ -38,6 +41,11 @@ class SmtpResilienceTest : FunSpec({
         test("records transient failures and ignores permanent ones") {
             smtpRecordedFailures.verdictOf(transient) shouldBe FailureVerdict.Recorded
             smtpRecordedFailures.verdictOf(permanent) shouldBe FailureVerdict.Ignored
+        }
+
+        test("ignores credentials that could not be fetched, which are retried all the same") {
+            smtpRecordedFailures.verdictOf(unfetched) shouldBe FailureVerdict.Ignored
+            smtpRetryableFailures.verdictOf(unfetched) shouldBe FailureVerdict.Recorded
         }
     }
 

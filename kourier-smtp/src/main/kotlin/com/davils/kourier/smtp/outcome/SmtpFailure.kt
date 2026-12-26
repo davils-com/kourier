@@ -137,18 +137,40 @@ public sealed interface SmtpFailure {
     }
 
     /**
-     * The server offers no authentication mechanism the client can use.
+     * The server offers no authentication mechanism the client can use, or there were no credentials to use:
+     * the provider of the credentials failed, took too long or handed out credentials that cannot be used.
+     *
+     * A failure of the provider is transient, so it is retried; it says nothing about the server, so the circuit
+     * breaker ignores it. The reason never shows what the provider threw.
      *
      * @property reason what went wrong, in constant text.
+     * @property isTransient whether trying again later may succeed.
      * @since 1.0.0
      */
-    public class AuthenticationUnavailable(public val reason: String) : SmtpFailure {
+    public class AuthenticationUnavailable(
+        /**
+         * What went wrong, in constant text.
+         *
+         * @since 1.0.0
+         */
+        public val reason: String,
+        override val isTransient: Boolean,
+    ) : SmtpFailure {
         override val kind: SmtpFailureKind get() = SmtpFailureKind.AuthenticationUnavailable
-        override val isTransient: Boolean get() = false
 
-        override fun equals(other: Any?): Boolean = other is AuthenticationUnavailable && reason == other.reason
+        private val identity: List<Any?> get() = listOf(reason, isTransient)
 
-        override fun hashCode(): Int = reason.hashCode()
+        /**
+         * Creates a failure that lasts, such as a server without a mechanism the client can use.
+         *
+         * @param reason what went wrong, in constant text.
+         * @since 1.0.0
+         */
+        public constructor(reason: String) : this(reason, isTransient = false)
+
+        override fun equals(other: Any?): Boolean = other is AuthenticationUnavailable && identity == other.identity
+
+        override fun hashCode(): Int = identity.hashCode()
 
         override fun toString(): String = "AuthenticationUnavailable(reason=$reason)"
     }

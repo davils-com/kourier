@@ -19,6 +19,8 @@
 package com.davils.kourier.smtp.fixture
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kourier.core.auth.CredentialsProvider
+import com.davils.kourier.core.auth.CredentialsSource
 import com.davils.kourier.core.auth.MailCredentials
 import com.davils.kourier.core.security.MailSecurity
 import com.davils.kourier.smtp.auth.Authenticator
@@ -48,13 +50,16 @@ internal fun timeouts(): SmtpTimeouts = SmtpTimeoutsBuilder().build()
 internal fun openerOf(
     server: FakeSmtpServer,
     security: MailSecurity = MailSecurity.StartTls,
-    credentials: MailCredentials? = CREDENTIALS,
+    source: CredentialsSource? = sourceOf(CredentialsProvider.of(CREDENTIALS)),
 ): SessionOpener = SessionOpener(
     transport = server,
     server = serverOf(security),
     timeouts = timeouts(),
-    authenticator = credentials?.let(::Authenticator),
+    authenticator = source?.let(::Authenticator),
 )
+
+internal fun sourceOf(provider: CredentialsProvider): CredentialsSource =
+    CredentialsSource(provider, timeouts().credentials)
 
 internal suspend fun sessionOn(server: FakeSmtpServer): SmtpSession {
     val opening = openerOf(server).open()

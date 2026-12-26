@@ -14,8 +14,11 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kourier.smtp.pool.fixture
 
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kourier.smtp.builder.SmtpPool
 import com.davils.kourier.smtp.builder.SmtpPoolBuilder
 import com.davils.kourier.smtp.fixture.FakeSmtpServer

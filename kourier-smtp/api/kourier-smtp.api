@@ -1,4 +1,6 @@
 public abstract interface class com/davils/kourier/smtp/SmtpClient : com/davils/kourier/core/lifecycle/MailClient {
+	public fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun connect$suspendImpl (Lcom/davils/kourier/smtp/SmtpClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun send (Lcom/davils/kourier/smtp/message/Mail;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -96,6 +98,7 @@ public final class com/davils/kourier/smtp/SmtpTopics {
 
 public final class com/davils/kourier/smtp/SmtpViolationCodes {
 	public static final field INSTANCE Lcom/davils/kourier/smtp/SmtpViolationCodes;
+	public final fun getAMBIGUOUS_CREDENTIALS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINSECURE_CREDENTIALS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_CREDENTIALS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_DURATION-J_S2PC0 ()Ljava/lang/String;
@@ -115,6 +118,7 @@ public final class com/davils/kourier/smtp/builder/SmtpClientBuilder : com/davil
 	protected fun assemble ()Lcom/davils/kourier/smtp/builder/SmtpClientConfiguration;
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getCredentials ()Lcom/davils/kourier/core/auth/MailCredentials;
+	public final fun getCredentialsProvider ()Lcom/davils/kourier/core/auth/CredentialsProvider;
 	public final fun getDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
 	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
@@ -134,6 +138,7 @@ public final class com/davils/kourier/smtp/builder/SmtpClientBuilder : com/davil
 	public final fun server (Lkotlin/jvm/functions/Function1;)V
 	public final fun setClock (Lkotlin/time/Clock;)V
 	public final fun setCredentials (Lcom/davils/kourier/core/auth/MailCredentials;)V
+	public final fun setCredentialsProvider (Lcom/davils/kourier/core/auth/CredentialsProvider;)V
 	public final fun setDispatcher (Lkotlinx/coroutines/CoroutineDispatcher;)V
 	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
 	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
@@ -157,6 +162,7 @@ public final class com/davils/kourier/smtp/builder/SmtpClientBuilder$Companion {
 public final class com/davils/kourier/smtp/builder/SmtpClientConfiguration : com/davils/kore/core/validation/Validatable {
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getCredentials ()Lcom/davils/kourier/core/auth/MailCredentials;
+	public final fun getCredentialsProvider ()Lcom/davils/kourier/core/auth/CredentialsProvider;
 	public final fun getDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
 	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
@@ -245,6 +251,7 @@ public final class com/davils/kourier/smtp/builder/SmtpTimeouts : com/davils/kor
 	public final fun getAttempt-UwyO8pc ()J
 	public final fun getCommand-UwyO8pc ()J
 	public final fun getConnect-UwyO8pc ()J
+	public final fun getCredentials-UwyO8pc ()J
 	public final fun getData-UwyO8pc ()J
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
@@ -257,11 +264,13 @@ public final class com/davils/kourier/smtp/builder/SmtpTimeoutsBuilder : com/dav
 	public final fun getAttempt-UwyO8pc ()J
 	public final fun getCommand-UwyO8pc ()J
 	public final fun getConnect-UwyO8pc ()J
+	public final fun getCredentials-UwyO8pc ()J
 	public final fun getData-UwyO8pc ()J
 	protected fun getSubject ()Ljava/lang/String;
 	public final fun setAttempt-LRDsOJo (J)V
 	public final fun setCommand-LRDsOJo (J)V
 	public final fun setConnect-LRDsOJo (J)V
+	public final fun setCredentials-LRDsOJo (J)V
 	public final fun setData-LRDsOJo (J)V
 }
 
@@ -269,6 +278,7 @@ public final class com/davils/kourier/smtp/builder/SmtpTimeoutsBuilder$Companion
 	public final fun getDEFAULT_ATTEMPT-UwyO8pc ()J
 	public final fun getDEFAULT_COMMAND-UwyO8pc ()J
 	public final fun getDEFAULT_CONNECT-UwyO8pc ()J
+	public final fun getDEFAULT_CREDENTIALS-UwyO8pc ()J
 	public final fun getDEFAULT_DATA-UwyO8pc ()J
 }
 
@@ -406,6 +416,7 @@ public final class com/davils/kourier/smtp/outcome/SmtpFailure$AuthenticationFai
 
 public final class com/davils/kourier/smtp/outcome/SmtpFailure$AuthenticationUnavailable : com/davils/kourier/smtp/outcome/SmtpFailure {
 	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Z)V
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getKind ()Lcom/davils/kourier/smtp/outcome/SmtpFailureKind;
 	public final fun getReason ()Ljava/lang/String;

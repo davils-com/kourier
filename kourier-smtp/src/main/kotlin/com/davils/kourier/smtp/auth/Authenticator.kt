@@ -14,27 +14,47 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kourier.smtp.auth
 
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kourier.core.auth.CredentialsFailure
+import com.davils.kourier.core.auth.CredentialsSource
 import com.davils.kourier.core.auth.MailCredentials
 import com.davils.kourier.smtp.outcome.SmtpFailure
 import com.davils.kourier.smtp.protocol.Capabilities
 import com.davils.kourier.smtp.protocol.SmtpConversation
 import com.davils.kourier.smtp.protocol.SmtpReply
 
-internal class Authenticator(private val credentials: MailCredentials) {
+internal class Authenticator(private val source: CredentialsSource) {
     suspend fun authenticate(conversation: SmtpConversation, capabilities: Capabilities): AuthOutcome {
-        val insecure = INSECURE.takeUnless { conversation.isSecure }
-        val mechanism = mechanismFor(capabilities.authentication)
-        if (insecure != null || mechanism == null) return unavailable(insecure ?: NO_MECHANISM)
+        if (!conversation.isSecure) return unavailable(INSECURE)
+        val outcome = source.lend { credentials -> authenticated(conversation, credentials, capabilities) }
+        return when (outcome) {
+            is Outcome.Success -> outcome.value
+            is Outcome.Failure -> unfetched(outcome.failure)
+        }
+    }
+
+    private suspend fun authenticated(
+        conversation: SmtpConversation,
+        credentials: MailCredentials,
+        capabilities: Capabilities,
+    ): AuthOutcome {
+        val mechanism = mechanismFor(credentials, capabilities.authentication) ?: return unavailable(NO_MECHANISM)
         return outcomeOf(mechanism.authenticate(conversation))
     }
+
+    private fun unfetched(failure: CredentialsFailure): AuthOutcome =
+        AuthOutcome.Failed(SmtpFailure.AuthenticationUnavailable(failure.reason, isTransient = true))
 
     private fun outcomeOf(reply: SmtpReply): AuthOutcome =
         AuthOutcome.Authenticated.takeIf { reply.code == AUTHENTICATED }
             ?: AuthOutcome.Failed(SmtpFailure.AuthenticationFailed(reply))
 
-    private fun mechanismFor(offered: Set<String>): AuthMechanism? = when (credentials) {
+    private fun mechanismFor(credentials: MailCredentials, offered: Set<String>): AuthMechanism? = when (credentials) {
         is MailCredentials.Password -> passwordMechanism(credentials, offered)
         is MailCredentials.OAuth2 -> XOAuth2Mechanism(credentials).takeIf { XOAUTH2 in offered }
     }

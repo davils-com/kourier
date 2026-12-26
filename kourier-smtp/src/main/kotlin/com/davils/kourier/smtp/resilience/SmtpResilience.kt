@@ -29,12 +29,12 @@ import com.davils.kontinuity.core.filter.failures
 public val smtpRetryableFailures: FailureFilter = failures { recordIf(SmtpFailures::isTransient) }
 
 /**
- * The failures a circuit breaker counts against the server: the transient ones. Permanent rejections, which say
- * nothing about the health of the server, are ignored.
+ * The failures a circuit breaker counts against the server: the transient ones. Permanent rejections and credentials
+ * that could not be fetched, which say nothing about the health of the server, are ignored.
  *
  * @since 1.0.0
  */
 public val smtpRecordedFailures: FailureFilter = failures {
-    recordIf(SmtpFailures::isTransient)
-    ignoreIf(SmtpFailures::isPermanent)
+    recordIf(SmtpFailures::isServerTrouble)
+    ignoreIf(SmtpFailures::isIgnored)
 }

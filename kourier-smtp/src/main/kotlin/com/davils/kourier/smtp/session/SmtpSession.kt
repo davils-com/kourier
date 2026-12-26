@@ -42,7 +42,14 @@ internal class SmtpSession(
         }
     }
 
-    suspend fun probe(): Boolean = isSuccessful(NOOP)
+    suspend fun probe(): Boolean = check() == null
+
+    suspend fun check(): SmtpFailure? = try {
+        val reply = conversation.command(NOOP)
+        SmtpFailure.ServiceUnavailable(reply).takeUnless { reply.isSuccess }
+    } catch (failure: IOException) {
+        Failures.during(failure)
+    }
 
     suspend fun quit() {
         isSuccessful(QUIT)

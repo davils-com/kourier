@@ -48,6 +48,17 @@ internal class SessionOpener(
     }
 
     private suspend fun opened(connection: MailConnection): SessionOpening {
+        var isConcluded = false
+        try {
+            val opening = negotiated(connection)
+            isConcluded = true
+            return opening
+        } finally {
+            if (!isConcluded) connection.close()
+        }
+    }
+
+    private suspend fun negotiated(connection: MailConnection): SessionOpening {
         val conversation = SmtpConversation(connection, timeouts.command)
         val handshake = try {
             handshake(conversation)

@@ -27,6 +27,7 @@ import com.davils.kore.core.dsl.ValidatingBuilder
 import com.davils.kore.core.random.Entropy
 import com.davils.kore.core.random.SecureEntropy
 import com.davils.kore.kheck.Logger
+import com.davils.kourier.core.auth.CredentialsProvider
 import com.davils.kourier.core.auth.MailCredentials
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +68,14 @@ public class SmtpClientBuilder internal constructor() : ValidatingBuilder<SmtpCl
      * @since 1.0.0
      */
     public var credentials: MailCredentials? = null
+
+    /**
+     * The provider of the credentials, asked each time a session authenticates, or null for none. It takes the place of
+     * [credentials], so a rotated password or token is used without a new client; setting both is refused.
+     *
+     * @since 2.1.0
+     */
+    public var credentialsProvider: CredentialsProvider? = null
 
     /**
      * The pool of sessions.

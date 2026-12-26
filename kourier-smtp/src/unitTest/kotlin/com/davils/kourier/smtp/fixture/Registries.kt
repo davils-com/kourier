@@ -19,7 +19,10 @@ package com.davils.kourier.smtp.fixture
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.name.MetricName
 import com.davils.kollect.core.snapshot.FamilySnapshot
+import com.davils.kollect.core.snapshot.GaugePoint
+import com.davils.kollect.core.snapshot.StateSetPoint
 import com.davils.kollect.core.snapshot.SumPoint
+import com.davils.kourier.core.lifecycle.MailClientState
 
 internal fun MeterRegistry.counted(name: String, vararg labels: Pair<String, String>): Long {
     val family = find(name).singleOrNull() ?: return 0L
@@ -34,4 +37,15 @@ internal fun MeterRegistry.counted(name: String, vararg labels: Pair<String, Str
 internal fun MeterRegistry.find(name: String): List<FamilySnapshot> {
     val snapshot = snapshot()
     return listOfNotNull(snapshot.family(MetricName.of(name)))
+}
+
+internal fun MeterRegistry.gauged(name: String): Map<String, Double> {
+    val points = find(name).flatMap { family -> family.points }
+    return points.filterIsInstance<GaugePoint>().associate { point -> point.labels.values.first() to point.value }
+}
+
+internal fun MeterRegistry.stateOf(name: String): MailClientState {
+    val points = find(name).flatMap { family -> family.points }
+    val point = points.filterIsInstance<StateSetPoint>().single()
+    return MailClientState.entries[point.active]
 }

@@ -16,8 +16,10 @@
 
 package com.davils.kourier.smtp.pool
 
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kourier.smtp.builder.SmtpPool
 import com.davils.kourier.smtp.mime.RenderedMail
+import com.davils.kourier.smtp.outcome.SmtpFailure
 import com.davils.kourier.smtp.session.DeliveryOutcome
 import com.davils.kourier.smtp.session.SessionOpening
 import kotlinx.coroutines.CancellationException
@@ -60,6 +62,15 @@ internal class SessionPool(
         }
     }
 
+    suspend fun connect(): Outcome<Unit, SmtpFailure> = permits.withPermit {
+        val isFull = activeSessions + idleSessions > settings.maxSessions
+        if (isFull) takeIdle()?.let { pooled -> discard(pooled) }
+        when (val borrowing = opened()) {
+            is Borrowing.Ready -> verified(borrowing.pooled)
+            is Borrowing.Refused -> Outcome.Failure(borrowing.failure)
+        }
+    }
+
     suspend fun evictIdle() {
         val stale = lock.withLock { removed { pooled -> isStale(pooled) } }
         stale.forEach { pooled -> discard(pooled) }
@@ -69,6 +80,23 @@ internal class SessionPool(
         closed.store(true)
         val remaining = lock.withLock { removed { true } }
         remaining.forEach { pooled -> discard(pooled) }
+    }
+
+    private suspend fun verified(pooled: PooledSession): Outcome<Unit, SmtpFailure> {
+        val failure = checked(pooled)
+        release(pooled, isUsable = failure == null && idleSessions == 0)
+        return failure?.let { found -> Outcome.Failure(found) } ?: Outcome.Success(Unit)
+    }
+
+    private suspend fun checked(pooled: PooledSession): SmtpFailure? {
+        var isAnswered = false
+        try {
+            val failure = pooled.session.check()
+            isAnswered = true
+            return failure
+        } finally {
+            if (!isAnswered) abandon(pooled)
+        }
     }
 
     @Suppress("SuspendFunSwallowedCancellation")

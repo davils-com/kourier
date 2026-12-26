@@ -17,10 +17,12 @@
 package com.davils.kourier.smtp
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kourier.core.auth.CredentialsSource
 import com.davils.kourier.core.transport.MailEndpoint
 import com.davils.kourier.core.transport.SocketTransport
 import com.davils.kourier.smtp.auth.Authenticator
 import com.davils.kourier.smtp.builder.SmtpClientBuilder
+import com.davils.kourier.smtp.builder.SmtpClientConfiguration
 import com.davils.kourier.smtp.resilience.DefaultResilience
 import com.davils.kourier.smtp.runtime.PooledSmtpClient
 import com.davils.kourier.smtp.session.SessionOpener
@@ -70,7 +72,7 @@ public fun smtpClient(scope: CoroutineScope, block: SmtpClientBuilder.() -> Unit
         ),
         server = server,
         timeouts = configuration.timeouts,
-        authenticator = configuration.credentials?.let(::Authenticator),
+        authenticator = sourceOf(configuration)?.let(::Authenticator),
     )
     return PooledSmtpClient(
         configuration = configuration,
@@ -79,3 +81,10 @@ public fun smtpClient(scope: CoroutineScope, block: SmtpClientBuilder.() -> Unit
         opener = opener::open,
     )
 }
+
+@OptIn(DavilsInternal::class)
+private fun sourceOf(configuration: SmtpClientConfiguration): CredentialsSource? = CredentialsSource.ofOrNull(
+    credentials = configuration.credentials,
+    provider = configuration.credentialsProvider,
+    timeout = configuration.timeouts.credentials,
+)

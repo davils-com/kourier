@@ -14,22 +14,31 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kourier.smtp.session
 
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kourier.core.auth.MailCredentials
+import com.davils.kourier.core.auth.CredentialsProvider
+import com.davils.kourier.core.auth.CredentialsSource
 import com.davils.kourier.core.security.MailSecurity
 import com.davils.kourier.core.security.TlsFailure
 import com.davils.kourier.core.transport.TlsException
 import com.davils.kourier.smtp.fixture.CREDENTIALS
 import com.davils.kourier.smtp.fixture.FakeSmtpServer
 import com.davils.kourier.smtp.fixture.openerOf
+import com.davils.kourier.smtp.fixture.sourceOf
 import com.davils.kourier.smtp.outcome.SmtpFailure
 import com.davils.kourier.smtp.protocol.SmtpProtocolException
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.engine.coroutines.backgroundScope
+import io.kotest.engine.coroutines.testScheduler
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import java.io.IOException
 import java.net.SocketTimeoutException
 
@@ -40,8 +49,8 @@ private const val AUTH: String = "AUTH"
 private suspend fun openingOf(
     server: FakeSmtpServer,
     security: MailSecurity = MailSecurity.StartTls,
-    credentials: MailCredentials? = CREDENTIALS,
-): SessionOpening = openerOf(server, security, credentials).open()
+    source: CredentialsSource? = sourceOf(CredentialsProvider.of(CREDENTIALS)),
+): SessionOpening = openerOf(server, security, source).open()
 
 private suspend fun failureOf(server: FakeSmtpServer): SmtpFailure {
     val opening = openingOf(server)
@@ -62,7 +71,7 @@ class SessionOpenerTest : FunSpec({
         test("skips tls and authentication when neither is asked for") {
             val server = FakeSmtpServer()
 
-            openingOf(server, MailSecurity.None, credentials = null).shouldBeInstanceOf<SessionOpening.Opened>()
+            openingOf(server, MailSecurity.None, source = null).shouldBeInstanceOf<SessionOpening.Opened>()
             server.commands shouldContainExactly listOf("EHLO localhost")
         }
 
@@ -70,7 +79,7 @@ class SessionOpenerTest : FunSpec({
             val server = FakeSmtpServer()
             server.reply(EHLO, "502 5.5.1 unknown")
 
-            openingOf(server, MailSecurity.Implicit, credentials = null).shouldBeInstanceOf<SessionOpening.Opened>()
+            openingOf(server, MailSecurity.Implicit, source = null).shouldBeInstanceOf<SessionOpening.Opened>()
             server.commands shouldContainExactly listOf("EHLO localhost", "HELO localhost")
         }
     }
@@ -158,6 +167,21 @@ class SessionOpenerTest : FunSpec({
             server.failures[EHLO] = SmtpProtocolException("garbage")
 
             failureOf(server) shouldBe SmtpFailure.ProtocolViolation("garbage")
+        }
+    }
+
+    context("a handshake that is cancelled").config(coroutineTestScope = true) {
+        test("closes the connection while the provider of the credentials is asked") {
+            val server = FakeSmtpServer()
+            val opening = backgroundScope.launch {
+                openingOf(server, source = sourceOf { awaitCancellation() })
+            }
+            testScheduler.runCurrent()
+
+            opening.cancelAndJoin()
+
+            server.connections shouldBe 1
+            server.closings shouldBe 1
         }
     }
 })

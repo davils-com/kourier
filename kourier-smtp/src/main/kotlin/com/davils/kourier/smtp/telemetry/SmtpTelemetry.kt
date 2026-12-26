@@ -40,7 +40,6 @@ import com.davils.kourier.smtp.mime.RenderedMail
 import com.davils.kourier.smtp.outcome.SmtpFailure
 import com.davils.kourier.smtp.outcome.SmtpSendResult
 import com.davils.kourier.smtp.pool.PoolListener
-import com.davils.kourier.smtp.pool.SessionPool
 
 private const val CLIENT: String = "client"
 private const val SERVER: String = "server"
@@ -80,11 +79,12 @@ internal class SmtpTelemetry(private val configuration: SmtpClientConfiguration,
 
     private val sizes: Histogram = sizeOf().with(client, server)
 
+    val gauges: SmtpGauges = SmtpGauges(registry, client, server)
+
     private val rejectedEvents: Counter = eventsOf().with(client, server)
 
-    fun observe(pool: SessionPool) {
-        observed(name = SmtpMetricNames.SESSIONS_ACTIVE, text = ACTIVE_TEXT) { pool.activeSessions }
-        observed(name = SmtpMetricNames.SESSIONS_IDLE, text = IDLE_TEXT) { pool.idleSessions }
+    init {
+        state.set(MailClientState.Open)
     }
 
     fun changed(next: MailClientState) {
@@ -241,16 +241,6 @@ internal class SmtpTelemetry(private val configuration: SmtpClientConfiguration,
         return registration.family
     }
 
-    private fun observed(name: String, text: String, value: () -> Int) {
-        registry.observedGauge(
-            name = name,
-            configure = {
-                description = text
-                labelKeys(CLIENT, SERVER)
-            },
-        ) { observe(value().toDouble(), client, server) }
-    }
-
     private companion object {
         const val STATE_TEXT: String = "Whether the SMTP client is open, draining or closed."
         const val MESSAGES_TEXT: String = "The mails the SMTP client sent, by their result."
@@ -259,7 +249,5 @@ internal class SmtpTelemetry(private val configuration: SmtpClientConfiguration,
         const val DURATION_TEXT: String = "How long sending a mail took, retries included."
         const val SIZE_TEXT: String = "The size of the mails the SMTP client sent."
         const val EVENTS_TEXT: String = "The events of the SMTP client that the event bus did not take."
-        const val ACTIVE_TEXT: String = "The SMTP sessions that are delivering a mail."
-        const val IDLE_TEXT: String = "The SMTP sessions that wait in the pool."
     }
 }

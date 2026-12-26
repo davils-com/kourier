@@ -70,6 +70,7 @@ private val samples: List<() -> Any> = listOf(
     { SmtpFailure.ServiceUnavailable(reply()) },
     { SmtpFailure.TlsFailed(TlsFailure.Untrusted) },
     { SmtpFailure.AuthenticationUnavailable(REASON) },
+    { SmtpFailure.AuthenticationUnavailable(REASON, isTransient = true) },
     { SmtpFailure.AuthenticationFailed(reply()) },
     { SmtpFailure.SenderRejected(reply()) },
     { SmtpFailure.RecipientsRejected(listOf(recipient())) },
@@ -100,6 +101,15 @@ class ValueSemanticsTest : FunSpec({
             SmtpSendResult.Closed.toString() shouldBe "Closed"
             SmtpFailure.TlsUnavailable.toString() shouldBe "TlsUnavailable"
             SmtpFailure.InternationalUnsupported.toString() shouldBe "InternationalUnsupported"
+        }
+    }
+
+    context("missing credentials") {
+        test("differ by whether they may pass") {
+            val lasting = SmtpFailure.AuthenticationUnavailable(REASON)
+
+            lasting.isTransient shouldBe false
+            lasting shouldNotBe SmtpFailure.AuthenticationUnavailable(REASON, isTransient = true)
         }
     }
 })

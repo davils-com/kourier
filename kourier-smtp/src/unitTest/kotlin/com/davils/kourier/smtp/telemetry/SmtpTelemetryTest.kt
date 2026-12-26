@@ -21,6 +21,7 @@ package com.davils.kourier.smtp.telemetry
 import com.davils.kollect.core.health.Health
 import com.davils.kollect.core.meterRegistry
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kourier.core.lifecycle.MailClientState
 import com.davils.kourier.core.log.LogWriter
 import com.davils.kourier.smtp.SmtpEvent
 import com.davils.kourier.smtp.SmtpMetricNames
@@ -33,18 +34,27 @@ import com.davils.kourier.smtp.fixture.SmtpEventLog
 import com.davils.kourier.smtp.fixture.TLS
 import com.davils.kourier.smtp.fixture.counted
 import com.davils.kourier.smtp.fixture.find
+import com.davils.kourier.smtp.fixture.gauged
 import com.davils.kourier.smtp.fixture.rendered
 import com.davils.kourier.smtp.fixture.smtpBus
+import com.davils.kourier.smtp.fixture.stateOf
 import com.davils.kourier.smtp.outcome.SmtpFailureKind
 import com.davils.kourier.smtp.outcome.SmtpSendResult
 import com.davils.kourier.testing.smtp.testMail
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.engine.coroutines.backgroundScope
+import io.kotest.engine.coroutines.testScheduler
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.longs.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import java.io.IOException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private const val EMISSIONS: Int = 8
 private const val ATTEMPTS: Int = 4
@@ -52,6 +62,9 @@ private const val LATER: String = "451 4.3.0 later"
 private const val FIRST: String = "a@example.com"
 private const val SECOND: String = "b@example.com"
 private const val THIRD: String = "c@example.com"
+private const val ORDERS: String = "orders"
+private const val ALERTS: String = "alerts"
+private val sampling: Duration = 6.seconds
 
 class SmtpTelemetryTest : FunSpec({
     context("events").config(coroutineTestScope = true) {
@@ -167,6 +180,50 @@ class SmtpTelemetryTest : FunSpec({
             setup.registry.find(SmtpMetricNames.SESSIONS_ACTIVE).size shouldBe 1
             setup.registry.find(SmtpMetricNames.STATE).size shouldBe 1
             setup.registry.counted(SmtpMetricNames.SESSIONS, "outcome" to "closed") shouldBe 0L
+        }
+
+        test("show the pool of every client of a registry until each of them is closed") {
+            val shared = meterRegistry()
+            val clients = listOf(ORDERS, ALERTS).map { label ->
+                val setup = ClientSetup(this) {
+                    name = label
+                    meters = shared
+                }
+                setup.client
+            }
+            clients.forEach { client -> client.send(testMail()) }
+            delay(sampling)
+
+            shared.gauged(SmtpMetricNames.SESSIONS_IDLE) shouldBe mapOf(ORDERS to 1.0, ALERTS to 1.0)
+            shared.gauged(SmtpMetricNames.SESSIONS_ACTIVE) shouldBe mapOf(ORDERS to 0.0, ALERTS to 0.0)
+            clients.first().close()
+            shared.gauged(SmtpMetricNames.SESSIONS_IDLE) shouldBe mapOf(ALERTS to 1.0)
+            clients.last().close()
+            shared.gauged(SmtpMetricNames.SESSIONS_ACTIVE) shouldBe emptyMap()
+        }
+
+        test("show a client as open that takes the name of a closed one") {
+            val shared = meterRegistry()
+            ClientSetup(this) { meters = shared }.client.close()
+            val closed = shared.stateOf(SmtpMetricNames.STATE)
+
+            ClientSetup(this) { meters = shared }
+
+            closed shouldBe MailClientState.Closed
+            shared.stateOf(SmtpMetricNames.STATE) shouldBe MailClientState.Open
+        }
+
+        test("forget the pool when the scope of the client is cancelled") {
+            val shared = meterRegistry()
+            ClientSetup(this) { meters = shared }
+            delay(sampling)
+            val seen = shared.gauged(SmtpMetricNames.SESSIONS_IDLE).size
+
+            backgroundScope.coroutineContext.job.cancelChildren()
+            testScheduler.runCurrent()
+
+            seen shouldBe 1
+            shared.gauged(SmtpMetricNames.SESSIONS_IDLE) shouldBe emptyMap()
         }
     }
 })
