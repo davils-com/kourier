@@ -4,6 +4,7 @@ public final class com/davils/kourier/testing/imap/InMemoryImapClient : com/davi
 	public synthetic fun <init> (Ljava/util/Set;Lkotlin/time/Clock;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun check (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun create-J_xdciQ (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun delete-J_xdciQ (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun drain-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -66,6 +67,7 @@ public final class com/davils/kourier/testing/smtp/RecordingSmtpClient : com/dav
 	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun check (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun drain-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getMails ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getName ()Ljava/lang/String;

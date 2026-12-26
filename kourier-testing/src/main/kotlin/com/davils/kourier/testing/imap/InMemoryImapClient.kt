@@ -21,6 +21,7 @@ package com.davils.kourier.testing.imap
 import com.davils.kollect.core.health.Health
 import com.davils.kollect.core.health.ReasonCode
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kourier.core.lifecycle.MailClientState
 import com.davils.kourier.imap.ImapClient
 import com.davils.kourier.imap.ImapMailbox
@@ -69,6 +70,11 @@ public class InMemoryImapClient(
         engine.transact { context -> renamed(context, from, to) }
 
     override fun mailbox(name: ImapMailboxName): ImapMailbox = InMemoryMailbox(name, engine)
+
+    override suspend fun connect(): Outcome<Unit, ImapFailure> {
+        val isOpen = engine.state.value == MailClientState.Open
+        return Outcome.Success(Unit).takeIf { isOpen } ?: Outcome.Failure(ImapFailure.ConnectionFailed(NOT_OPEN))
+    }
 
     override suspend fun drain(timeout: Duration): Boolean {
         engine.state.compareAndSet(expect = MailClientState.Open, update = MailClientState.Draining)
@@ -124,5 +130,6 @@ public class InMemoryImapClient(
 
     private companion object {
         private const val DELIMITER: Char = '/'
+        private const val NOT_OPEN: String = "the client is draining or closed"
     }
 }

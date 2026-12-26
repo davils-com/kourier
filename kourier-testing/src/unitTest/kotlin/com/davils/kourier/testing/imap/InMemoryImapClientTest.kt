@@ -18,6 +18,7 @@ package com.davils.kourier.testing.imap
 
 import com.davils.kollect.core.health.Health
 import com.davils.kollect.core.health.HealthStatus
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.testing.TestClock
 import com.davils.kourier.core.content.ContentType
@@ -241,6 +242,15 @@ class InMemoryImapClientTest : FunSpec({
     }
 
     context("the lifetime") {
+        test("connects while it is open") {
+            val client = InMemoryImapClient()
+
+            client.connect() shouldBe Outcome.Success(Unit)
+            client.drain(1.seconds)
+            client.connect() shouldBe
+                Outcome.Failure(ImapFailure.ConnectionFailed("the client is draining or closed"))
+        }
+
         test("drains, closes and reports its health") {
             val client = InMemoryImapClient()
 

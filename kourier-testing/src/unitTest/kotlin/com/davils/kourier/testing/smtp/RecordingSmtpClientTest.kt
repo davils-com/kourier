@@ -18,6 +18,7 @@ package com.davils.kourier.testing.smtp
 
 import com.davils.kollect.core.health.Health
 import com.davils.kollect.core.health.HealthStatus
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kourier.core.address.MailAddress
 import com.davils.kourier.core.lifecycle.MailClientState
 import com.davils.kourier.smtp.outcome.SmtpFailure
@@ -60,6 +61,15 @@ class RecordingSmtpClientTest : FunSpec({
     }
 
     context("lifecycle") {
+        test("connects while it is open") {
+            val client = RecordingSmtpClient()
+
+            client.connect() shouldBe Outcome.Success(Unit)
+            client.drain(1.seconds)
+            client.connect() shouldBe
+                Outcome.Failure(SmtpFailure.ConnectionFailed("the client is draining or closed"))
+        }
+
         test("drains, closes and reports its health") {
             val client = RecordingSmtpClient()
 

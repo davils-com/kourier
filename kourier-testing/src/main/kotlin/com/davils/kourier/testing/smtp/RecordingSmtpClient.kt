@@ -18,9 +18,11 @@ package com.davils.kourier.testing.smtp
 
 import com.davils.kollect.core.health.Health
 import com.davils.kollect.core.health.ReasonCode
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kourier.core.lifecycle.MailClientState
 import com.davils.kourier.smtp.SmtpClient
 import com.davils.kourier.smtp.message.Mail
+import com.davils.kourier.smtp.outcome.SmtpFailure
 import com.davils.kourier.smtp.outcome.SmtpSendResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,6 +60,11 @@ public class RecordingSmtpClient(
         return result(mail)
     }
 
+    override suspend fun connect(): Outcome<Unit, SmtpFailure> {
+        val isOpen = mutableState.value == MailClientState.Open
+        return Outcome.Success(Unit).takeIf { isOpen } ?: Outcome.Failure(SmtpFailure.ConnectionFailed(NOT_OPEN))
+    }
+
     override suspend fun drain(timeout: Duration): Boolean {
         mutableState.compareAndSet(expect = MailClientState.Open, update = MailClientState.Draining)
         return true
@@ -71,5 +78,9 @@ public class RecordingSmtpClient(
         MailClientState.Open -> Health.Up
         MailClientState.Draining -> Health.degraded(ReasonCode.StateMatched)
         MailClientState.Closed -> Health.down(ReasonCode.StateMatched)
+    }
+
+    private companion object {
+        private const val NOT_OPEN: String = "the client is draining or closed"
     }
 }
