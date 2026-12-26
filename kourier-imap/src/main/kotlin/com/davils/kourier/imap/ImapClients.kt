@@ -19,6 +19,7 @@
 package com.davils.kourier.imap
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kourier.core.auth.CredentialsSource
 import com.davils.kourier.core.transport.MailEndpoint
 import com.davils.kourier.core.transport.SocketTransport
 import com.davils.kourier.imap.action.ReadActions
@@ -83,7 +84,7 @@ public fun imapClient(scope: CoroutineScope, block: ImapClientBuilder.() -> Unit
             transfer = configuration.timeouts.transfer,
         ),
         limits = protocolLimitsOf(configuration),
-        authenticator = configuration.credentials?.let(::Authenticator),
+        authenticator = sourceOf(configuration)?.let(::Authenticator),
     )
     return PooledImapClient(
         configuration = configuration,
@@ -107,3 +108,9 @@ private fun protocolLimitsOf(configuration: ImapClientConfiguration): ProtocolLi
         maxDepth = limits.maxDepth,
     )
 }
+
+private fun sourceOf(configuration: ImapClientConfiguration): CredentialsSource? = CredentialsSource.ofOrNull(
+    credentials = configuration.credentials,
+    provider = configuration.credentialsProvider,
+    timeout = configuration.timeouts.credentials,
+)

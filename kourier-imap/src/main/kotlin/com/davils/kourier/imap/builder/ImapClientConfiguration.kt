@@ -29,9 +29,11 @@ import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.violation.ViolationCode
 import com.davils.kore.kheck.Logger
+import com.davils.kourier.core.auth.CredentialsProvider
 import com.davils.kourier.core.auth.MailCredentials
 import com.davils.kourier.core.validation.MailViolations
 import com.davils.kourier.core.validation.checkCredentials
+import com.davils.kourier.core.validation.checkCredentialsProvider
 import com.davils.kourier.imap.ImapViolationCodes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.time.Clock
@@ -66,6 +68,13 @@ public class ImapClientConfiguration internal constructor(builder: ImapClientBui
      * @since 1.0.0
      */
     public val credentials: MailCredentials? = builder.credentials
+
+    /**
+     * The provider of the credentials, or null for none.
+     *
+     * @since 2.1.0
+     */
+    public val credentialsProvider: CredentialsProvider? = builder.credentialsProvider
 
     /**
      * The pool of sessions.
@@ -177,13 +186,15 @@ public class ImapClientConfiguration internal constructor(builder: ImapClientBui
             fail(::name, NAME_RULE, ImapViolationCodes.INVALID_NAME)
         }
         if (declaredServer == null) fail(::server, "is required", ViolationCode.REQUIRED)
-        val declared = credentials ?: return
-        checkCredentials(
-            property = ::credentials,
-            credentials = declared,
-            security = declaredServer?.security,
-            codes = CODES,
-        )
+        credentials?.let { declared ->
+            checkCredentials(
+                property = ::credentials,
+                credentials = declared,
+                security = declaredServer?.security,
+                codes = CODES,
+            )
+        }
+        if (credentialsProvider != null) checkProvider()
     }
 
     /**
@@ -193,11 +204,24 @@ public class ImapClientConfiguration internal constructor(builder: ImapClientBui
      * @since 1.0.0
      */
     override fun toString(): String = "ImapClientConfiguration(name=$name, server=${declaredServer ?: NO_SERVER}, " +
-        "credentials=${credentials ?: NO_CREDENTIALS}, pool=$pool, timeouts=$timeouts, watch=$watch, limits=$limits)"
+        "credentials=${credentialsText()}, pool=$pool, timeouts=$timeouts, watch=$watch, limits=$limits)"
+
+    private fun ValidationScope.checkProvider() {
+        checkCredentialsProvider(property = ::credentialsProvider, security = declaredServer?.security, codes = CODES)
+        if (credentials == null) return
+        fail(::credentialsProvider, PROVIDER_RULE, ImapViolationCodes.AMBIGUOUS_CREDENTIALS)
+    }
+
+    private fun credentialsText(): String {
+        val fixed = credentials?.toString()
+        return fixed ?: PROVIDED.takeIf { credentialsProvider != null } ?: NO_CREDENTIALS
+    }
 
     private companion object {
         private const val NAME_RULE: String =
             "must be lower case letters, digits and single '-' or '_', at most 128 characters"
+        private const val PROVIDER_RULE: String = "takes the place of fixed credentials, so only one of them is set"
+        private const val PROVIDED: String = "provider"
         private const val NO_SERVER: String = "none"
         private const val NO_CREDENTIALS: String = "none"
         private val CODES: MailViolations = ImapViolations.CODES

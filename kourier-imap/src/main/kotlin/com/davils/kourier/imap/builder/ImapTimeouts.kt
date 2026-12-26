@@ -54,13 +54,22 @@ public class ImapTimeouts internal constructor(builder: ImapTimeoutsBuilder) : V
      */
     public val attempt: Duration = builder.attempt
 
+    /**
+     * How long the provider of the credentials may take, the token of OAuth 2.0 included.
+     *
+     * @since 2.1.0
+     */
+    public val credentials: Duration = builder.credentials
+
     override fun ValidationScope.validate() {
         checkDuration(::connect, connect)
         checkDuration(::command, command)
         checkDuration(::transfer, transfer)
         checkDuration(::attempt, attempt)
+        checkDuration(::credentials, credentials)
     }
 
     override fun toString(): String =
-        "ImapTimeouts(connect=$connect, command=$command, transfer=$transfer, attempt=$attempt)"
+        "ImapTimeouts(connect=$connect, command=$command, transfer=$transfer, attempt=$attempt, " +
+            "credentials=$credentials)"
 }

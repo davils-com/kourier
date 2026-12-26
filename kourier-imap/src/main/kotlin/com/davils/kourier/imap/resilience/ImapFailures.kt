@@ -17,6 +17,7 @@
 package com.davils.kourier.imap.resilience
 
 import com.davils.kontinuity.core.CallTimeoutException
+import com.davils.kourier.imap.outcome.ImapFailure
 
 internal object ImapFailures {
     fun isTransient(failure: Throwable): Boolean {
@@ -24,7 +25,16 @@ internal object ImapFailures {
         return operation.failure.isTransient
     }
 
-    fun isPermanent(failure: Throwable): Boolean {
+    fun isServerTrouble(failure: Throwable): Boolean = isTransient(failure) && !isCredentialsTrouble(failure)
+
+    fun isIgnored(failure: Throwable): Boolean = isPermanent(failure) || isCredentialsTrouble(failure)
+
+    private fun isCredentialsTrouble(failure: Throwable): Boolean {
+        val expected = failure as? ImapOperationException ?: return false
+        return expected.failure is ImapFailure.AuthenticationUnavailable
+    }
+
+    private fun isPermanent(failure: Throwable): Boolean {
         val operation = failure as? ImapOperationException ?: return false
         return !operation.failure.isTransient
     }

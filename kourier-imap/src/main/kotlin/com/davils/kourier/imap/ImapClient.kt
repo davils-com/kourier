@@ -16,9 +16,11 @@
 
 package com.davils.kourier.imap
 
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kourier.core.lifecycle.MailClient
 import com.davils.kourier.imap.mailbox.ImapMailboxInfo
 import com.davils.kourier.imap.mailbox.ImapMailboxName
+import com.davils.kourier.imap.outcome.ImapFailure
 import com.davils.kourier.imap.outcome.ImapResult
 
 /**
@@ -32,6 +34,25 @@ import com.davils.kourier.imap.outcome.ImapResult
  * @since 1.0.0
  */
 public interface ImapClient : MailClient {
+    /**
+     * Proves that the server can be used now: opens a new session, secures and authenticates it and has it answer a
+     * NOOP, without touching a mailbox. Call it at startup to fail fast, or to check rotated credentials.
+     *
+     * It is one attempt that neither runs through the resilience policy nor counts for its circuit breaker, so it
+     * tells the truth while the breaker is open. Every step has its timeout, and the whole call has the timeout of an
+     * attempt. It waits for a free session of the pool and never opens more than the pool allows: only when the pool
+     * is full does the new session take the place of one that is idle. The session stays in the pool if no other one
+     * waits there. It never throws for a failure of the server.
+     *
+     * An implementation that does not override it, such as a fake of an application, always fails.
+     *
+     * @return success, or why the server cannot be used; a client that drains or is closed answers
+     *   [ImapFailure.ConnectionFailed].
+     * @since 2.1.0
+     */
+    public suspend fun connect(): Outcome<Unit, ImapFailure> =
+        Outcome.Failure(ImapFailure.ConnectionFailed("the client cannot prove its connection"))
+
     /**
      * Lists the mailboxes of the account.
      *

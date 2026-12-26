@@ -18,6 +18,7 @@ package com.davils.kourier.imap.session
 
 import com.davils.kourier.imap.codec.ModifiedUtf7
 import com.davils.kourier.imap.mailbox.ImapMailboxName
+import com.davils.kourier.imap.outcome.ImapFailure
 import com.davils.kourier.imap.protocol.Capabilities
 import com.davils.kourier.imap.protocol.CommandResult
 import com.davils.kourier.imap.protocol.IdleStart
@@ -77,10 +78,13 @@ internal class ImapSession(private val conversation: ImapConversation, val capab
 
     suspend fun stopIdle(idling: IdleStart.Idling): CommandResult = conversation.stopIdle(idling)
 
-    suspend fun probe(): Boolean = try {
-        execute(ImapCommand(NOOP)).isSuccess && isUsable
-    } catch (_: IOException) {
-        false
+    suspend fun probe(): Boolean = check() == null
+
+    suspend fun check(): ImapFailure? = try {
+        val result = execute(ImapCommand(NOOP))
+        ImapFailure.ServiceUnavailable(result.completion).takeUnless { result.isSuccess && isUsable }
+    } catch (failure: IOException) {
+        Failures.during(failure)
     }
 
     suspend fun logout() {

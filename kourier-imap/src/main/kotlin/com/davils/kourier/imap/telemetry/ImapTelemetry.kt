@@ -39,9 +39,7 @@ import com.davils.kourier.imap.mailbox.ImapMailboxName
 import com.davils.kourier.imap.outcome.ImapFailure
 import com.davils.kourier.imap.outcome.ImapResult
 import com.davils.kourier.imap.pool.PoolListener
-import com.davils.kourier.imap.pool.SessionPool
 import com.davils.kourier.imap.watch.WatchListener
-import com.davils.kourier.imap.watch.WatchRegistry
 
 private const val CLIENT: String = "client"
 private const val SERVER: String = "server"
@@ -79,12 +77,12 @@ internal class ImapTelemetry(private val configuration: ImapClientConfiguration,
 
     private val sessions: Family<Counter> = sessionsOf()
 
+    val gauges: ImapGauges = ImapGauges(registry, client, server)
+
     private val rejectedEvents: Counter = eventsOf().with(client, server)
 
-    fun observe(pool: SessionPool, watches: WatchRegistry) {
-        observed(name = ImapMetricNames.SESSIONS_ACTIVE, text = ACTIVE_TEXT) { pool.activeSessions }
-        observed(name = ImapMetricNames.SESSIONS_IDLE, text = IDLE_TEXT) { pool.idleSessions }
-        observed(name = ImapMetricNames.WATCHES_ACTIVE, text = WATCHES_TEXT) { watches.count }
+    init {
+        state.set(MailClientState.Open)
     }
 
     fun changed(next: MailClientState) {
@@ -247,24 +245,11 @@ internal class ImapTelemetry(private val configuration: ImapClientConfiguration,
         return registration.family
     }
 
-    private fun observed(name: String, text: String, value: () -> Int) {
-        registry.observedGauge(
-            name = name,
-            configure = {
-                description = text
-                labelKeys(CLIENT, SERVER)
-            },
-        ) { observe(value().toDouble(), client, server) }
-    }
-
     private companion object {
         const val STATE_TEXT: String = "Whether the IMAP client is open, draining or closed."
         const val OPERATIONS_TEXT: String = "The operations the IMAP client ran, by their result."
         const val DURATION_TEXT: String = "How long an operation of the IMAP client took, retries included."
         const val SESSIONS_TEXT: String = "The sessions with the IMAP server, by what happened to them."
         const val EVENTS_TEXT: String = "The events of the IMAP client that the event bus did not take."
-        const val ACTIVE_TEXT: String = "The IMAP sessions that run an operation."
-        const val IDLE_TEXT: String = "The IMAP sessions that wait in the pool."
-        const val WATCHES_TEXT: String = "The mailboxes the IMAP client watches."
     }
 }

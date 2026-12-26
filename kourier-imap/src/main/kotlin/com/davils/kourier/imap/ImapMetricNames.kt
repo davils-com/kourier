@@ -22,6 +22,9 @@ package com.davils.kourier.imap
  * Every metric has the labels `client`, the name of the client, and `server`, its host and port; the metrics of
  * operations add `operation`, and counters by result add `outcome`.
  *
+ * Clients that share a registry need a name each, since a series belongs to one `client` and `server`. The gauges of
+ * the sessions and watches are written every five seconds and removed when the client closes or its scope is cancelled.
+ *
  * @since 1.0.0
  */
 public object ImapMetricNames {

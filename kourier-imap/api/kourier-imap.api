@@ -1,4 +1,6 @@
 public abstract interface class com/davils/kourier/imap/ImapClient : com/davils/kourier/core/lifecycle/MailClient {
+	public fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun connect$suspendImpl (Lcom/davils/kourier/imap/ImapClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun create-J_xdciQ (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun delete-J_xdciQ (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun mailbox-Z-8wC2A (Ljava/lang/String;)Lcom/davils/kourier/imap/ImapMailbox;
@@ -165,6 +167,7 @@ public final class com/davils/kourier/imap/ImapTopics {
 
 public final class com/davils/kourier/imap/ImapViolationCodes {
 	public static final field INSTANCE Lcom/davils/kourier/imap/ImapViolationCodes;
+	public final fun getAMBIGUOUS_CREDENTIALS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINSECURE_CREDENTIALS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_CREDENTIALS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_DURATION-J_S2PC0 ()Ljava/lang/String;
@@ -202,6 +205,7 @@ public final class com/davils/kourier/imap/builder/ImapClientBuilder : com/davil
 	protected fun assemble ()Lcom/davils/kourier/imap/builder/ImapClientConfiguration;
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getCredentials ()Lcom/davils/kourier/core/auth/MailCredentials;
+	public final fun getCredentialsProvider ()Lcom/davils/kourier/core/auth/CredentialsProvider;
 	public final fun getDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
 	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
@@ -224,6 +228,7 @@ public final class com/davils/kourier/imap/builder/ImapClientBuilder : com/davil
 	public final fun server (Lkotlin/jvm/functions/Function1;)V
 	public final fun setClock (Lkotlin/time/Clock;)V
 	public final fun setCredentials (Lcom/davils/kourier/core/auth/MailCredentials;)V
+	public final fun setCredentialsProvider (Lcom/davils/kourier/core/auth/CredentialsProvider;)V
 	public final fun setDispatcher (Lkotlinx/coroutines/CoroutineDispatcher;)V
 	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
 	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
@@ -250,6 +255,7 @@ public final class com/davils/kourier/imap/builder/ImapClientBuilder$Companion {
 public final class com/davils/kourier/imap/builder/ImapClientConfiguration : com/davils/kore/core/validation/Validatable {
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getCredentials ()Lcom/davils/kourier/core/auth/MailCredentials;
+	public final fun getCredentialsProvider ()Lcom/davils/kourier/core/auth/CredentialsProvider;
 	public final fun getDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
 	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
@@ -359,6 +365,7 @@ public final class com/davils/kourier/imap/builder/ImapTimeouts : com/davils/kor
 	public final fun getAttempt-UwyO8pc ()J
 	public final fun getCommand-UwyO8pc ()J
 	public final fun getConnect-UwyO8pc ()J
+	public final fun getCredentials-UwyO8pc ()J
 	public final fun getTransfer-UwyO8pc ()J
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
@@ -371,11 +378,13 @@ public final class com/davils/kourier/imap/builder/ImapTimeoutsBuilder : com/dav
 	public final fun getAttempt-UwyO8pc ()J
 	public final fun getCommand-UwyO8pc ()J
 	public final fun getConnect-UwyO8pc ()J
+	public final fun getCredentials-UwyO8pc ()J
 	protected fun getSubject ()Ljava/lang/String;
 	public final fun getTransfer-UwyO8pc ()J
 	public final fun setAttempt-LRDsOJo (J)V
 	public final fun setCommand-LRDsOJo (J)V
 	public final fun setConnect-LRDsOJo (J)V
+	public final fun setCredentials-LRDsOJo (J)V
 	public final fun setTransfer-LRDsOJo (J)V
 }
 
@@ -383,6 +392,7 @@ public final class com/davils/kourier/imap/builder/ImapTimeoutsBuilder$Companion
 	public final fun getDEFAULT_ATTEMPT-UwyO8pc ()J
 	public final fun getDEFAULT_COMMAND-UwyO8pc ()J
 	public final fun getDEFAULT_CONNECT-UwyO8pc ()J
+	public final fun getDEFAULT_CREDENTIALS-UwyO8pc ()J
 	public final fun getDEFAULT_TRANSFER-UwyO8pc ()J
 }
 
@@ -777,6 +787,7 @@ public final class com/davils/kourier/imap/outcome/ImapFailure$AuthenticationFai
 
 public final class com/davils/kourier/imap/outcome/ImapFailure$AuthenticationUnavailable : com/davils/kourier/imap/outcome/ImapFailure {
 	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Z)V
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getKind ()Lcom/davils/kourier/imap/outcome/ImapFailureKind;
 	public final fun getReason ()Ljava/lang/String;

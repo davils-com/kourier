@@ -197,6 +197,7 @@ private val values: List<() -> Any> = listOf(
     { ImapFailure.ServiceUnavailable(response) },
     { ImapFailure.TlsFailed(TlsFailure.Expired) },
     { ImapFailure.AuthenticationUnavailable(REASON) },
+    { ImapFailure.AuthenticationUnavailable(REASON, isTransient = true) },
     { ImapFailure.AuthenticationFailed(response) },
     { ImapFailure.CommandRejected(response) },
     { ImapFailure.MailboxNotFound(inbox) },
@@ -270,6 +271,15 @@ class ValueSemanticsTest : FunSpec({
             ImapResult.Closed.toString() shouldBe "Closed"
             ImapFailure.TlsUnavailable.toString() shouldBe "TlsUnavailable"
             ImapSearch.All.toString() shouldBe "All"
+        }
+    }
+
+    context("missing credentials") {
+        test("differ by whether they may pass") {
+            val lasting = ImapFailure.AuthenticationUnavailable(REASON)
+
+            lasting.isTransient shouldBe false
+            lasting shouldNotBe ImapFailure.AuthenticationUnavailable(REASON, isTransient = true)
         }
     }
 })

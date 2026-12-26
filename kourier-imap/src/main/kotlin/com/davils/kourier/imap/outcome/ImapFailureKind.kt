@@ -65,7 +65,7 @@ public enum class ImapFailureKind {
     TlsFailed,
 
     /**
-     * The server offers no authentication the client can use.
+     * The server offers no authentication the client can use, or the credentials could not be fetched.
      *
      * @since 1.0.0
      */

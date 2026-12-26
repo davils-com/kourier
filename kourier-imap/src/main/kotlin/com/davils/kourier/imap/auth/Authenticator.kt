@@ -19,6 +19,9 @@
 package com.davils.kourier.imap.auth
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kourier.core.auth.CredentialsFailure
+import com.davils.kourier.core.auth.CredentialsSource
 import com.davils.kourier.core.auth.MailCredentials
 import com.davils.kourier.core.auth.revealText
 import com.davils.kourier.imap.outcome.ImapFailure
@@ -28,12 +31,27 @@ import com.davils.kourier.imap.protocol.ImapConversation
 import com.davils.kourier.imap.protocol.command.ImapArgument
 import com.davils.kourier.imap.protocol.command.ImapCommand
 
-internal class Authenticator(private val credentials: MailCredentials) {
+internal class Authenticator(private val source: CredentialsSource) {
     suspend fun authenticate(conversation: ImapConversation, capabilities: Capabilities): AuthOutcome {
+        val outcome = source.lend { credentials -> authenticated(conversation, credentials, capabilities) }
+        return when (outcome) {
+            is Outcome.Success -> outcome.value
+            is Outcome.Failure -> unfetched(outcome.failure)
+        }
+    }
+
+    private suspend fun authenticated(
+        conversation: ImapConversation,
+        credentials: MailCredentials,
+        capabilities: Capabilities,
+    ): AuthOutcome {
         val plan = AuthPlans.of(credentials, capabilities)
             ?: return AuthOutcome.Failed(ImapFailure.AuthenticationUnavailable(NO_MECHANISM))
         return AuthPlans.outcomeOf(executed(conversation, plan))
     }
+
+    private fun unfetched(failure: CredentialsFailure): AuthOutcome =
+        AuthOutcome.Failed(ImapFailure.AuthenticationUnavailable(failure.reason, isTransient = true))
 
     private suspend fun executed(conversation: ImapConversation, plan: AuthPlan): CommandResult = when (plan) {
         is AuthPlan.Sasl -> {

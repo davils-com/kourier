@@ -26,6 +26,9 @@ import io.kotest.matchers.shouldNotBe
 import kotlin.time.Duration.Companion.seconds
 
 private val transient = ImapOperationException(ImapFailure.ConnectionLost("reset"))
+private val unfetched = ImapOperationException(
+    ImapFailure.AuthenticationUnavailable("the credentials could not be fetched", isTransient = true),
+)
 private val permanent = ImapOperationException(ImapFailure.TlsUnavailable)
 
 private val timedOut = CallTimeoutException(instance = InstanceName.of("imap"), timeout = 1.seconds)
@@ -45,6 +48,11 @@ class ImapResilienceTest : FunSpec({
         test("records transient failures and ignores permanent ones") {
             imapRecordedFailures.verdictOf(transient) shouldBe FailureVerdict.Recorded
             imapRecordedFailures.verdictOf(permanent) shouldBe FailureVerdict.Ignored
+        }
+
+        test("ignores credentials that could not be fetched, which are retried all the same") {
+            imapRecordedFailures.verdictOf(unfetched) shouldBe FailureVerdict.Ignored
+            imapRetryableFailures.verdictOf(unfetched) shouldBe FailureVerdict.Recorded
         }
     }
 

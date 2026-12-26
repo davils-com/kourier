@@ -19,10 +19,12 @@
 package com.davils.kourier.imap.pool
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kourier.imap.action.ActionOutcome
 import com.davils.kourier.imap.action.ImapAction
 import com.davils.kourier.imap.builder.ImapPool
 import com.davils.kourier.imap.mailbox.ImapMailboxName
+import com.davils.kourier.imap.outcome.ImapFailure
 import com.davils.kourier.imap.session.Failures
 import com.davils.kourier.imap.session.SessionOpening
 import kotlinx.coroutines.CancellationException
@@ -66,6 +68,15 @@ internal class SessionPool(
         }
     }
 
+    suspend fun connect(): Outcome<Unit, ImapFailure> = permits.withPermit {
+        val isFull = activeSessions + idleSessions > settings.maxSessions
+        if (isFull) takeIdle(mailbox = null)?.let { pooled -> discard(pooled) }
+        when (val borrowing = opened()) {
+            is Borrowing.Ready -> verified(borrowing.pooled)
+            is Borrowing.Refused -> Outcome.Failure(borrowing.failure)
+        }
+    }
+
     suspend fun evictIdle() {
         val stale = lock.withLock { removed { pooled -> isStale(pooled) } }
         stale.forEach { pooled -> discard(pooled) }
@@ -75,6 +86,25 @@ internal class SessionPool(
         closed.store(true)
         val remaining = lock.withLock { removed { true } }
         remaining.forEach { pooled -> discard(pooled) }
+    }
+
+    private suspend fun verified(pooled: PooledSession): Outcome<Unit, ImapFailure> {
+        val failure = checked(pooled)
+        val isKept = failure == null && idleSessions == 0
+        if (isKept) release(pooled)
+        if (!isKept) discard(pooled)
+        return failure?.let { found -> Outcome.Failure(found) } ?: Outcome.Success(Unit)
+    }
+
+    private suspend fun checked(pooled: PooledSession): ImapFailure? {
+        var isAnswered = false
+        try {
+            val failure = pooled.session.check()
+            isAnswered = true
+            return failure
+        } finally {
+            if (!isAnswered) abandon(pooled)
+        }
     }
 
     @Suppress("SuspendFunSwallowedCancellation")

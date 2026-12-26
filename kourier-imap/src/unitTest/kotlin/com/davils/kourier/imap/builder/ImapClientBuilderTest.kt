@@ -20,6 +20,7 @@ import com.davils.konnect.core.port.Port
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.core.validation.violation.Severity
 import com.davils.kore.core.validation.violation.ViolationCode
+import com.davils.kourier.core.auth.CredentialsProvider
 import com.davils.kourier.core.auth.MailCredentials
 import com.davils.kourier.core.security.MailSecurity
 import com.davils.kourier.imap.ImapViolationCodes
@@ -32,12 +33,15 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private const val HOST: String = "imap.example.com"
 private const val IMAP: Int = 143
 private const val IMAPS: Int = 993
 private const val PASSWORD: String = "s3cret"
+private const val USER: String = "kourier"
 private const val TOO_DEEP: Int = 257
+private val unasked: CredentialsProvider = CredentialsProvider { error("asked") }
 
 private fun codesOf(block: ImapClientBuilder.() -> Unit): List<ViolationCode> {
     val builder = ImapClientBuilder()
@@ -132,7 +136,7 @@ class ImapClientBuilderTest : FunSpec({
                 host = HOST
                 security = MailSecurity.None
             }
-            builder.credentials = MailCredentials.Password("kourier", SecretText.of(PASSWORD))
+            builder.credentials = MailCredentials.Password(USER, SecretText.of(PASSWORD))
             val violations = builder.validate().violations
 
             violations.map { violation -> violation.code } shouldContainExactly listOf(
@@ -140,6 +144,50 @@ class ImapClientBuilderTest : FunSpec({
                 ImapViolationCodes.INSECURE_CREDENTIALS,
             )
             violations.first().severity shouldBe Severity.Warning
+        }
+
+        test("takes a provider in place of fixed credentials and never asks it") {
+            val builder = ImapClientBuilder()
+            builder.server {
+                host = HOST
+                tls = TLS
+            }
+            builder.credentialsProvider = unasked
+            builder.timeouts { credentials = 1.seconds }
+            val configuration = builder.build()
+
+            configuration.credentials shouldBe null
+            configuration.credentialsProvider shouldBe builder.credentialsProvider
+            configuration.timeouts.credentials shouldBe 1.seconds
+            configuration.toString() shouldContain "credentials=provider"
+        }
+
+        test("refuses a provider without tls or next to fixed credentials") {
+            codesOf {
+                server {
+                    host = HOST
+                    security = MailSecurity.None
+                }
+                credentialsProvider = unasked
+            } shouldContainExactly listOf(ImapViolationCodes.PLAINTEXT, ImapViolationCodes.INSECURE_CREDENTIALS)
+            codesOf {
+                server {
+                    host = HOST
+                    tls = TLS
+                }
+                credentials = MailCredentials.Password(USER, SecretText.of(PASSWORD))
+                credentialsProvider = unasked
+            } shouldContainExactly listOf(ImapViolationCodes.AMBIGUOUS_CREDENTIALS)
+        }
+
+        test("refuses a time limit of the credentials that is not positive") {
+            codesOf {
+                server {
+                    host = HOST
+                    tls = TLS
+                }
+                timeouts { credentials = Duration.ZERO }
+            } shouldContainExactly listOf(ImapViolationCodes.INVALID_DURATION)
         }
 
         test("renders a server without tls") {
@@ -170,7 +218,7 @@ class ImapClientBuilderTest : FunSpec({
         test("renders without secrets") {
             val builder = ImapClientBuilder()
             builder.server { secured() }
-            builder.credentials = MailCredentials.Password("kourier", SecretText.of(PASSWORD))
+            builder.credentials = MailCredentials.Password(USER, SecretText.of(PASSWORD))
             val rendered = builder.build().toString()
 
             rendered shouldContain HOST

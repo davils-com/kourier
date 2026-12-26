@@ -61,6 +61,14 @@ public object ImapViolationCodes {
     public val INVALID_CREDENTIALS: ViolationCode = ViolationCode("kourier.imap.invalid-credentials")
 
     /**
+     * Both fixed credentials and a provider of credentials were set.
+     *
+     * @since 2.1.0
+     */
+    public val AMBIGUOUS_CREDENTIALS: ViolationCode =
+        ViolationCode("kourier.imap.ambiguous-credentials")
+
+    /**
      * The credentials would be sent without TLS.
      *
      * @since 1.0.0

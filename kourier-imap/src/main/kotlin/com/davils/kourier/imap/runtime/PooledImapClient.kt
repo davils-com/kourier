@@ -39,6 +39,7 @@ import com.davils.kourier.imap.action.ReadActions
 import com.davils.kourier.imap.builder.ImapClientConfiguration
 import com.davils.kourier.imap.mailbox.ImapMailboxInfo
 import com.davils.kourier.imap.mailbox.ImapMailboxName
+import com.davils.kourier.imap.outcome.ImapFailure
 import com.davils.kourier.imap.outcome.ImapResult
 import com.davils.kourier.imap.pool.SessionPool
 import com.davils.kourier.imap.resilience.ImapOperationException
@@ -53,7 +54,9 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(DavilsInternal::class)
 internal class PooledImapClient(
@@ -87,15 +90,13 @@ internal class PooledImapClient(
 
     private val eviction: Job = scope.launch(reporter.coroutineHandler) { evicting() }
 
+    private val sampling: Job? = configuration.meters?.let { scope.launch(reporter.coroutineHandler) { sampling() } }
+
     private val registration: ShutdownRegistration? = configuration.shutdown?.adopt(this)
 
     override val name: String get() = configuration.name
 
     override val state: StateFlow<MailClientState> = admission.state
-
-    init {
-        telemetry.observe(pool, watches)
-    }
 
     override suspend fun mailboxes(): ImapResult<List<ImapMailboxInfo>> = run(MailboxActions.list())
 
@@ -112,6 +113,17 @@ internal class PooledImapClient(
 
     override fun mailbox(name: ImapMailboxName): ImapMailbox = PooledImapMailbox(name, this, reads)
 
+    override suspend fun connect(): Outcome<Unit, ImapFailure> {
+        if (!admission.enter()) return Outcome.Failure(ImapFailure.ConnectionFailed(NOT_OPEN))
+        try {
+            val limit = configuration.timeouts.attempt
+            val outcome = withTimeoutOrNull(limit) { pool.connect() }
+            return outcome ?: Outcome.Failure(ImapFailure.TimedOut("The attempt exceeded $limit"))
+        } finally {
+            admission.leave()
+        }
+    }
+
     override suspend fun drain(timeout: Duration): Boolean {
         if (admission.drain()) telemetry.changed(MailClientState.Draining)
         watches.close()
@@ -123,6 +135,7 @@ internal class PooledImapClient(
         telemetry.changed(MailClientState.Closed)
         watches.close()
         eviction.cancelAndJoin()
+        sampling?.cancelAndJoin()
         pool.close()
         registration?.let { found -> (found as? ShutdownRegistration.Registered)?.unregister() }
     }
@@ -152,6 +165,17 @@ internal class PooledImapClient(
             return telemetry.running(action.operation, action.mailbox) { attempted(action) }
         } finally {
             admission.leave()
+        }
+    }
+
+    private suspend fun sampling() {
+        try {
+            while (true) {
+                telemetry.gauges.sampled(pool, watches)
+                delay(SAMPLING_INTERVAL)
+            }
+        } finally {
+            telemetry.gauges.forgotten()
         }
     }
 
@@ -197,5 +221,7 @@ internal class PooledImapClient(
 
     private companion object {
         private const val COMPONENT: String = "kourier-imap"
+        private const val NOT_OPEN: String = "the client is draining or closed"
+        private val SAMPLING_INTERVAL: Duration = 5.seconds
     }
 }

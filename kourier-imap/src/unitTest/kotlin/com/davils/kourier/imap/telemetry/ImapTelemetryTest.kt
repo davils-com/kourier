@@ -34,11 +34,14 @@ import com.davils.kourier.imap.ImapOperation
 import com.davils.kourier.imap.ImapTopics
 import com.davils.kourier.imap.builder.ImapClientBuilder
 import com.davils.kourier.imap.builder.ImapClientConfiguration
+import com.davils.kourier.imap.fixture.ClientSetup
 import com.davils.kourier.imap.fixture.RecordingLogger
 import com.davils.kourier.imap.fixture.RecordingTracer
 import com.davils.kourier.imap.fixture.TLS
 import com.davils.kourier.imap.fixture.counted
+import com.davils.kourier.imap.fixture.gauged
 import com.davils.kourier.imap.fixture.rejection
+import com.davils.kourier.imap.fixture.stateOf
 import com.davils.kourier.imap.mailbox.ImapMailboxName
 import com.davils.kourier.imap.outcome.ImapFailure
 import com.davils.kourier.imap.outcome.ImapFailureKind
@@ -51,11 +54,19 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.longs.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private const val SERVER: String = "imap.example.com:993"
 private const val ATTEMPTS: Int = 2
 private const val CAPACITY: Int = 1
 private const val DEFAULT_CAPACITY: Int = 64
+private const val ORDERS: String = "orders"
+private const val ALERTS: String = "alerts"
+private val sampling: Duration = 6.seconds
 
 private val inbox: ImapMailboxName = ImapMailboxName.INBOX
 
@@ -164,6 +175,53 @@ class ImapTelemetryTest : FunSpec({
             telemetry.health(MailClientState.Open) shouldBe Health.Up
             telemetry.health(MailClientState.Draining).status shouldBe HealthStatus.Degraded
             telemetry.health(MailClientState.Closed).status shouldBe HealthStatus.Down
+        }
+    }
+
+    context("meters").config(coroutineTestScope = true) {
+        test("show the pool of every client of a registry until each of them is closed") {
+            val shared = meterRegistry()
+            val clients = listOf(ORDERS, ALERTS).map { label ->
+                val setup = ClientSetup(this) {
+                    name = label
+                    meters = shared
+                }
+                setup.client
+            }
+            clients.forEach { client -> client.mailboxes() }
+            delay(sampling)
+
+            shared.gauged(ImapMetricNames.SESSIONS_IDLE) shouldBe mapOf(ORDERS to 1.0, ALERTS to 1.0)
+            shared.gauged(ImapMetricNames.SESSIONS_ACTIVE) shouldBe mapOf(ORDERS to 0.0, ALERTS to 0.0)
+            shared.gauged(ImapMetricNames.WATCHES_ACTIVE) shouldBe mapOf(ORDERS to 0.0, ALERTS to 0.0)
+            clients.first().close()
+            shared.gauged(ImapMetricNames.SESSIONS_IDLE) shouldBe mapOf(ALERTS to 1.0)
+            clients.last().close()
+            shared.gauged(ImapMetricNames.WATCHES_ACTIVE) shouldBe emptyMap()
+        }
+
+        test("show a client as open that takes the name of a closed one") {
+            val shared = meterRegistry()
+            ClientSetup(this) { meters = shared }.client.close()
+            val closed = shared.stateOf(ImapMetricNames.STATE)
+
+            ClientSetup(this) { meters = shared }
+
+            closed shouldBe MailClientState.Closed
+            shared.stateOf(ImapMetricNames.STATE) shouldBe MailClientState.Open
+        }
+
+        test("forget the pool when the scope of the client is cancelled") {
+            val shared = meterRegistry()
+            ClientSetup(this) { meters = shared }
+            delay(sampling)
+            val seen = shared.gauged(ImapMetricNames.SESSIONS_IDLE).size
+
+            backgroundScope.coroutineContext.job.cancelChildren()
+            testScheduler.runCurrent()
+
+            seen shouldBe 1
+            shared.gauged(ImapMetricNames.SESSIONS_IDLE) shouldBe emptyMap()
         }
     }
 })
