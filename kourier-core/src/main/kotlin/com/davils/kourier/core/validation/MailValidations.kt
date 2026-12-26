@@ -21,11 +21,11 @@ import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.violation.ViolationCode
 import com.davils.kourier.core.address.HostNames
 import com.davils.kourier.core.auth.MailCredentials
+import com.davils.kourier.core.auth.isUsableName
+import com.davils.kourier.core.auth.isUsableSecret
 import com.davils.kourier.core.security.MailSecurity
 import com.davils.krypt.tls.TlsContext
 import kotlin.reflect.KProperty
-
-private const val FORBIDDEN: String = "\r\n\u0000"
 
 /**
  * Fails [property] unless [host] is a DNS name or an IP address; the host is never quoted.
@@ -95,9 +95,29 @@ public fun ValidationScope.checkCredentials(
     fail(property, "are never sent without TLS", codes.insecureCredentials)
 }
 
+/**
+ * Fails [property], which holds a provider of credentials, if its credentials would be sent without TLS. The provider
+ * is not asked.
+ *
+ * Shared by the Kourier modules; consumers must not use it.
+ *
+ * @param property the property that holds the provider.
+ * @param security how the connection is protected, or null if unknown.
+ * @param codes the violation codes of the calling module.
+ * @since 2.1.0
+ */
+@DavilsInternal
+public fun ValidationScope.checkCredentialsProvider(
+    property: KProperty<*>,
+    security: MailSecurity?,
+    codes: MailViolations,
+) {
+    if (security != MailSecurity.None) return
+    fail(property, "hands out credentials, which are never sent without TLS", codes.insecureCredentials)
+}
+
 private fun isUsable(credentials: MailCredentials): Boolean {
-    val username = credentials.username
-    val isSingleLine = username.isNotBlank() && username.none { character -> character in FORBIDDEN }
-    val secret = (credentials as? MailCredentials.Password ?: return isSingleLine).password
-    return isSingleLine && !secret.isDestroyed && !secret.reveal { characters -> characters.all(Char::isWhitespace) }
+    val isNamed = isUsableName(credentials.username)
+    val fixed = credentials as? MailCredentials.Password ?: return isNamed
+    return isNamed && isUsableSecret(fixed.password)
 }

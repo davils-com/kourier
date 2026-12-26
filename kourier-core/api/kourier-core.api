@@ -17,6 +17,35 @@ public final class com/davils/kourier/core/address/MailAddress {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kourier/core/auth/CredentialsFailure : java/lang/Enum {
+	public static final field TimedOut Lcom/davils/kourier/core/auth/CredentialsFailure;
+	public static final field Unavailable Lcom/davils/kourier/core/auth/CredentialsFailure;
+	public static final field Unusable Lcom/davils/kourier/core/auth/CredentialsFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getReason ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kourier/core/auth/CredentialsFailure;
+	public static fun values ()[Lcom/davils/kourier/core/auth/CredentialsFailure;
+}
+
+public abstract interface class com/davils/kourier/core/auth/CredentialsProvider {
+	public static final field Companion Lcom/davils/kourier/core/auth/CredentialsProvider$Companion;
+	public abstract fun credentials (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kourier/core/auth/CredentialsProvider$Companion {
+	public final fun of (Lcom/davils/kourier/core/auth/MailCredentials;)Lcom/davils/kourier/core/auth/CredentialsProvider;
+}
+
+public final class com/davils/kourier/core/auth/CredentialsSource {
+	public static final field Companion Lcom/davils/kourier/core/auth/CredentialsSource$Companion;
+	public synthetic fun <init> (Lcom/davils/kourier/core/auth/CredentialsProvider;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun lend (Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kourier/core/auth/CredentialsSource$Companion {
+	public final fun ofOrNull-SxA4cEA (Lcom/davils/kourier/core/auth/MailCredentials;Lcom/davils/kourier/core/auth/CredentialsProvider;J)Lcom/davils/kourier/core/auth/CredentialsSource;
+}
+
 public abstract interface class com/davils/kourier/core/auth/MailCredentials {
 	public static final field Companion Lcom/davils/kourier/core/auth/MailCredentials$Companion;
 	public static final field MASK Ljava/lang/String;
@@ -206,6 +235,7 @@ public final class com/davils/kourier/core/transport/TlsException$Companion {
 
 public final class com/davils/kourier/core/validation/MailValidationsKt {
 	public static final fun checkCredentials (Lcom/davils/kore/core/validation/ValidationScope;Lkotlin/reflect/KProperty;Lcom/davils/kourier/core/auth/MailCredentials;Lcom/davils/kourier/core/security/MailSecurity;Lcom/davils/kourier/core/validation/MailViolations;)V
+	public static final fun checkCredentialsProvider (Lcom/davils/kore/core/validation/ValidationScope;Lkotlin/reflect/KProperty;Lcom/davils/kourier/core/security/MailSecurity;Lcom/davils/kourier/core/validation/MailViolations;)V
 	public static final fun checkHost (Lcom/davils/kore/core/validation/ValidationScope;Lkotlin/reflect/KProperty;Ljava/lang/String;Lcom/davils/kourier/core/validation/MailViolations;)V
 	public static final fun checkTls (Lcom/davils/kore/core/validation/ValidationScope;Lkotlin/reflect/KProperty;Lcom/davils/krypt/tls/TlsContext;Lcom/davils/kourier/core/security/MailSecurity;Lcom/davils/kourier/core/validation/MailViolations;)V
 }

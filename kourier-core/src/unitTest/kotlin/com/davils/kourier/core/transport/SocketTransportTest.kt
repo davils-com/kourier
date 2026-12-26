@@ -50,6 +50,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val HOST: String = "localhost"
+private const val READY: String = "* OK"
+private const val READY_LINE: String = "$READY\r\n"
 private const val MAX_LINE: Int = 1024
 private const val LITERAL_SIZE: Int = 12
 private const val PATIENCE_SECONDS: Long = 5L
@@ -216,7 +218,7 @@ class SocketTransportTest : FunSpec({
 
         test("refuse a server whose certificate nobody trusts") {
             val pki = TestTls.create()
-            LoopbackServer(pki.server.serverSocketFactory()) { socket -> socket.send("* OK\r\n") }.use { server ->
+            LoopbackServer(pki.server.serverSocketFactory()) { socket -> socket.send(READY_LINE) }.use { server ->
                 val failure = shouldThrow<TlsException> {
                     transport(server.port, MailSecurity.Implicit, mailTls(Crypto())).connect()
                 }
@@ -225,9 +227,25 @@ class SocketTransportTest : FunSpec({
             }
         }
 
+        test("follow the anchors that are rotated in the context without a new transport") {
+            val pki = TestTls.create()
+            val tls = TestTls.create().client
+            LoopbackServer(pki.server.serverSocketFactory()) { socket -> socket.send(READY_LINE) }.use { server ->
+                val transport = transport(server.port, MailSecurity.Implicit, tls)
+                val refused = shouldThrow<TlsException> { transport.connect() }
+
+                tls.rotate(anchors = pki.client.configuration.trust.anchors)
+                val connection = transport.connect()
+
+                refused.failure shouldBe TlsFailure.Untrusted
+                connection.readLine(5.seconds, MAX_LINE)?.decodeToString() shouldBe READY
+                connection.close()
+            }
+        }
+
         test("refuse a server whose certificate names another host") {
             val pki = TestTls.create(hosts = listOf("mail.example"), addresses = emptyList())
-            LoopbackServer(pki.server.serverSocketFactory()) { socket -> socket.send("* OK\r\n") }.use { server ->
+            LoopbackServer(pki.server.serverSocketFactory()) { socket -> socket.send(READY_LINE) }.use { server ->
                 val failure = shouldThrow<TlsException> {
                     transport(server.port, MailSecurity.Implicit, pki.client).connect()
                 }

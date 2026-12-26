@@ -19,7 +19,8 @@ package com.davils.kourier.core.auth
 import com.davils.krypt.core.SecretText
 
 /**
- * What a mail client authenticates with.
+ * What a mail client authenticates with. A client takes fixed credentials, or a [CredentialsProvider] that hands them
+ * out for every new session, such as when a password is rotated while the client runs.
  *
  * Credentials are never sent over a connection without TLS: a client that is configured with credentials and
  * [com.davils.kourier.core.security.MailSecurity.None] is refused when it is built. The secrets are never logged,
@@ -56,7 +57,8 @@ public sealed interface MailCredentials {
      * A user name and an OAuth 2.0 bearer token, sent with XOAUTH2.
      *
      * @property username the user name.
-     * @property token returns a current token each time a session authenticates, so a token can be refreshed.
+     * @property token returns a current token each time a session authenticates, so a token can be refreshed; it has
+     *   the time limit and the failures of a [CredentialsProvider].
      * @since 1.0.0
      */
     public class OAuth2(override val username: String, public val token: suspend () -> SecretText) : MailCredentials {
