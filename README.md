@@ -41,7 +41,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:kourier-bom:2.0.1"))
+    implementation(platform("com.davils:kourier-bom:2.1.0"))
     implementation("com.davils:kourier-smtp")
     implementation("com.davils:kourier-imap")
     testImplementation("com.davils:kourier-testing")
@@ -94,6 +94,40 @@ tls = mailTls(Crypto(), trust = { anchors = listOf(TrustAnchor.of(root)) })
 A `TlsContext` built with `tls(TlsRole.Client, crypto)` of krypt offers only hybrid groups unless it names others, so it
 reaches a server without them only with classical `namedGroups`.
 
+### Rotating passwords and certificates
+
+A `credentialsProvider` takes the place of `credentials`. It is asked each time a session authenticates, so a rotated
+password or token is used without a new client, also after the server refused the previous one:
+
+```kotlin
+credentialsProvider = CredentialsProvider {
+    MailCredentials.Password("jane", vault.secret("smtp"))
+}
+```
+
+The provider may suspend for `timeouts.credentials`, ten seconds by default, and must not block. When it throws, takes
+too long or hands out a blank secret, the session fails with a transient `AuthenticationUnavailable`, which is retried
+and leaves the circuit breaker alone. A login the server refuses is permanent and not repeated by itself; the next
+delivery asks the provider again.
+
+Certificates and trust anchors are rotated in the `TlsContext` itself: `tls.rotate(...)` of krypt applies to every new
+connection. In both cases a pooled session keeps what it was opened with, at most for `pool.maxLifetime`. A watch of
+the IMAP client keeps its session as long as the connection lasts and ends with `Stopped` when a login is refused.
+
+### Checking the connection
+
+`connect()` opens a new session, secures and authenticates it and has it answer a `NOOP`, without sending a mail. It is
+one attempt outside the resilience policy, never exceeds the pool and never throws for a failure of the server:
+
+```kotlin
+when (val outcome = client.connect()) {
+    is Outcome.Success -> println("ready")
+    is Outcome.Failure -> println(outcome.failure.kind)
+}
+```
+
+The IMAP client offers both as well.
+
 Credentials are never sent without TLS, and no mail content, header value or secret is ever logged.
 
 ## Reading mail
@@ -128,6 +162,9 @@ smtpClient(scope) {
     events = eventBus                    // konfetti
 }
 ```
+
+Several clients can share a `MeterRegistry` when each has a `name` of its own, which is the `client` label of every
+meter. The gauges of the pool are written every five seconds and removed when the client closes.
 
 A client can also be added to a shutdown plan with `mailClient(client)` or to a running shutdown with
 `shutdown.adopt(client)`.

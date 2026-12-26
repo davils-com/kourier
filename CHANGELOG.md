@@ -5,6 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.0 - 2026-12-26
+
+### Added
+
+- **`CredentialsProvider` hands out the credentials of every new session,** set as `credentialsProvider` of
+  `smtpClient` and `imapClient` in place of `credentials`. A rotated password or token is used by the next session
+  without a new client, also after the server refused the previous one. Setting both is refused with
+  `AMBIGUOUS_CREDENTIALS`, and a provider without TLS with `INSECURE_CREDENTIALS`.
+- **`timeouts.credentials` limits how long a provider may take,** ten seconds by default. It also covers the token of
+  `MailCredentials.OAuth2`.
+- **`SmtpClient.connect()` and `ImapClient.connect()` prove that the server can be used:** they open, secure and
+  authenticate a new session and have it answer a `NOOP`, without sending a mail, and return an `Outcome` with the
+  known failures. They never open more sessions than the pool allows. An implementation of an application that does not
+  override `connect` fails; `RecordingSmtpClient` and `InMemoryImapClient` succeed while they are open.
+- **`AuthenticationUnavailable` takes `isTransient`** in both clients, true when the credentials could not be fetched.
+
+### Changed
+
+- **The gauges of the pool are written every five seconds and removed when the client closes** or its scope is
+  cancelled: `kourier.smtp.sessions.active`, `kourier.smtp.sessions.idle`, `kourier.imap.sessions.active`,
+  `kourier.imap.sessions.idle` and `kourier.imap.watches.active`. They were read at every snapshot before.
+
+### Fixed
+
+- **Several clients on one `MeterRegistry` each show their pool.** Only the client created first had these gauges, and
+  they stayed after it was closed, so every later client was missing.
+- **A client that takes the name of a closed one is shown as open** by `kourier.smtp.state` and `kourier.imap.state`
+  instead of closed until it drains.
+- **A token of `MailCredentials.OAuth2` that throws, never comes or is blank fails the session** with a transient
+  `AuthenticationUnavailable`. What it threw escaped `send` and the operations of the IMAP client before.
+- **A connection is closed when its handshake is cancelled** or ends with an unexpected exception. It stayed open
+  before, for example when an attempt reached its time limit during the authentication.
+
 ## 2.0.1 - 2026-12-23
 
 ### Changed
