@@ -74,7 +74,8 @@ val result = client.send(
 `send` never throws for a failure of the delivery: it returns `Delivered`, `Rejected` (permanent, never retried),
 `Failed` (transient, after every attempt), `Refused` (by the resilience policy) or `Closed`. The default policy makes
 four attempts with exponential backoff, opens a circuit breaker on repeated transient failures and limits each attempt
-to `timeouts.attempt`; `resilience = ...` replaces it with a kontinuity `Policy` of your own.
+to `timeouts.attempt`; `resilience = ...` replaces it with a kontinuity `Policy` of your own. A mail the server puts off
+for its recipients or its content, such as by greylisting, is retried and leaves the circuit breaker alone.
 
 `mailTls` trusts the certificate authorities of the system and accepts TLS 1.2 and 1.3; the host name is always
 verified. It prefers the hybrid post-quantum key exchanges and falls back to X25519, P-256 and P-384, because TLS 1.2

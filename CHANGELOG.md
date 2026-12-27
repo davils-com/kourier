@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `AuthenticationUnavailable`. What it threw escaped `send` and the operations of the IMAP client before.
 - **A connection is closed when its handshake is cancelled** or ends with an unexpected exception. It stayed open
   before, for example when an attempt reached its time limit during the authentication.
+- **A mail the server puts off for its recipients or its content no longer opens the circuit breaker.** A reply of the
+  4xx class to `RCPT` or `DATA`, such as by greylisting or for a full mailbox, counted against the server, so a few of
+  them stopped every other mail. Only a 421, with which the server closes, still counts there.
 
 ## 2.0.1 - 2026-12-23
 

@@ -18,6 +18,10 @@ package com.davils.kourier.smtp.resilience
 
 import com.davils.kontinuity.core.CallTimeoutException
 import com.davils.kourier.smtp.outcome.SmtpFailure
+import com.davils.kourier.smtp.outcome.SmtpRecipientRejection
+import com.davils.kourier.smtp.protocol.SmtpReply
+
+private const val CLOSING: Int = 421
 
 internal object SmtpFailures {
     fun isTransient(failure: Throwable): Boolean {
@@ -25,13 +29,27 @@ internal object SmtpFailures {
         return delivery.failure.isTransient
     }
 
-    fun isServerTrouble(failure: Throwable): Boolean = isTransient(failure) && !isCredentialsTrouble(failure)
+    fun isServerTrouble(failure: Throwable): Boolean = isTransient(failure) && !isTroubleElsewhere(failure)
 
-    fun isIgnored(failure: Throwable): Boolean = isPermanent(failure) || isCredentialsTrouble(failure)
+    fun isIgnored(failure: Throwable): Boolean = isPermanent(failure) || isTroubleElsewhere(failure)
+
+    private fun isTroubleElsewhere(failure: Throwable): Boolean =
+        isCredentialsTrouble(failure) || isMailTrouble(failure)
 
     private fun isCredentialsTrouble(failure: Throwable): Boolean {
         val expected = failure as? SmtpDeliveryException ?: return false
         return expected.failure is SmtpFailure.AuthenticationUnavailable
+    }
+
+    private fun isMailTrouble(failure: Throwable): Boolean {
+        val replies = repliesToMail((failure as? SmtpDeliveryException)?.failure)
+        return replies.isNotEmpty() && replies.none { reply -> reply.code == CLOSING }
+    }
+
+    private fun repliesToMail(failure: SmtpFailure?): List<SmtpReply> {
+        val rejected = (failure as? SmtpFailure.RecipientsRejected)?.rejections.orEmpty()
+        val refused = failure as? SmtpFailure.MessageRejected
+        return rejected.map(SmtpRecipientRejection::reply) + listOfNotNull(refused?.reply)
     }
 
     private fun isPermanent(failure: Throwable): Boolean {
