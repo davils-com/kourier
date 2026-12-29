@@ -22,6 +22,9 @@ version: 2
 # The Kotlin version is never updated by Dependabot. It governs the language of the sources and the API level
 # consumers are compiled against, so raising it is a deliberate change.
 
+# Kotest follows Kreate, which brings its plugin and its libraries. The extension for Testcontainers in the catalog has
+# the version of the Kotest that Kreate brings and is raised together with Kreate, never alone.
+
 # Kore and Kreate come from the Davils repository, which the proxy of Dependabot only reaches when it is declared
 # here. Both paths are read without credentials.
 registries:
@@ -53,6 +56,7 @@ updates:
     ignore:
       - dependency-name: "org.jetbrains.kotlin:*"
       - dependency-name: "org.jetbrains.kotlin.jvm:*"
+      - dependency-name: "io.kotest:*"
 
   - package-ecosystem: "github-actions"
     directory: "/"
