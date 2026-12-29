@@ -25,7 +25,7 @@ import java.security.MessageDigest
 import kotlin.io.encoding.Base64
 
 private const val IMAGE: String =
-    "axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce"
+    "axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
 private const val SMTP_PORT: Int = 1025
 private const val API_PORT: Int = 8025
 private const val AUTH_FILE: String = "/tmp/smtp.htpasswd"
