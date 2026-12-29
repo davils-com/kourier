@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.1 - 2026-12-29
+
+### Changed
+
+- **Kourier builds on Kore 3.5.0, konfetti 2.1.2, kollect 3.1.0, kontinuity 3.1.0, knot 4.0.1, konnect 2.3.0,
+  krypt 2.1.1, Kreate 5.12.2 and the pipeline of kotlin-workflow 2.2.0.** The API of Kourier is unchanged.
+- The integration tests send to Mailpit 1.35.1.
+- A build of main and a release no longer wait for a macOS runner. develop still runs the unit tests on macOS when a
+  runner is free.
+
 ## 2.1.0 - 2026-12-28
 
 ### Added
