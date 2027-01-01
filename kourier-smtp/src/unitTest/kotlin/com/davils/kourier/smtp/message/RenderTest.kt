@@ -16,15 +16,18 @@
 
 package com.davils.kourier.smtp.message
 
+import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.testing.TestClock
 import com.davils.kourier.imap.mailbox.ImapMailboxName
 import com.davils.kourier.smtp.fixture.FIXED_INSTANT
 import com.davils.kourier.testing.imap.InMemoryImapClient
 import com.davils.kourier.testing.smtp.TestMails
 import com.davils.kourier.testing.smtp.testMail
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 
 private const val ID: String = "copy@example.com"
@@ -45,5 +48,29 @@ class RenderTest : FunSpec({
         read.subject shouldBe mail.subject
         read.to.map { recipient -> recipient.address } shouldBe listOf(TestMails.TO)
         rendered.toByteArray().decodeToString() shouldNotContain HIDDEN
+    }
+
+    test("a draft needs no recipient and remembers its blind copies") {
+        val bare = renderDraft(TestClock(FIXED_INSTANT)) {
+            from(TestMails.FROM)
+            text = ""
+        }
+        bare.toByteArray().decodeToString() shouldNotContain "To:"
+        val hidden = renderDraft {
+            from(TestMails.FROM)
+            bcc(HIDDEN)
+            text = ""
+        }
+        hidden.toByteArray().decodeToString() shouldContain "Bcc: $HIDDEN"
+    }
+
+    test("a draft is validated like a mail in everything else") {
+        val _ = shouldThrow<ValidationException> {
+            renderDraft {
+                from(TestMails.FROM)
+                text = ""
+                subject = "a\r\nBcc: $HIDDEN"
+            }
+        }
     }
 })

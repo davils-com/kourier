@@ -196,6 +196,8 @@ public class MailBuilder internal constructor() : Builder<Mail> {
 
     override fun build(): Mail = Mail(this).validateOrThrow(SUBJECT)
 
+    internal fun buildDraft(): Mail = Mail(builder = this, isDraft = true).validateOrThrow(SUBJECT)
+
     private companion object {
         private const val SUBJECT: String = "mail"
     }

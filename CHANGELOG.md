@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`Mail.render()` returns a mail as an RFC 5322 message,** such as to append a copy of it to the folder of sent mails
   with `ImapMailbox.append`. Blind copies stay out of it.
+- **`renderDraft { }` returns an unfinished mail as an RFC 5322 message** for the folder of drafts. It needs no recipient
+  and names its blind copies.
 
 ### Changed
 

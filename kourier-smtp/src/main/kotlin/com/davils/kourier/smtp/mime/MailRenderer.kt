@@ -73,6 +73,12 @@ internal class MailRenderer(private val clock: Clock, private val entropy: Entro
                     value = list(addresses),
                 )
             },
+            mail.bcc.takeIf { it.isNotEmpty() && mail.isDraft }?.let { addresses ->
+                HeaderLines.line(
+                    name = "Bcc",
+                    value = list(addresses),
+                )
+            },
             HeaderLines.line(name = "Message-ID", value = "<$messageId>"),
             HeaderLines.line(name = "Subject", value = HeaderEncoding.unstructured(mail.subject)),
             HeaderLines.line(name = "MIME-Version", value = "1.0"),

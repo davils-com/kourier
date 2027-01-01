@@ -55,3 +55,30 @@ public fun Mail.render(clock: Clock = Clock.System): ByteString {
     val rendered = renderer.render(this)
     return ByteString(rendered.data)
 }
+
+/**
+ * Renders an unfinished mail as an RFC 5322 message, to store it in the folder of drafts over IMAP.
+ *
+ * ```
+ * val draft = renderDraft {
+ *     from("ada@example.com")
+ *     text = "Dear"
+ * }
+ * mailbox.append(draft, flags = setOf(ImapFlag.DRAFT, ImapFlag.SEEN))
+ * ```
+ *
+ * A draft needs no recipient, and it names its blind copies, so that they are still there when somebody goes on
+ * writing. Never hand the result to a server for delivery. Everything else is validated like a mail.
+ *
+ * @param clock the clock of the `Date` header.
+ * @param block describes the draft.
+ * @return the message with CRLF line ends.
+ * @since 2.2.0
+ */
+public fun renderDraft(clock: Clock = Clock.System, block: MailBuilder.() -> Unit): ByteString {
+    val builder = MailBuilder()
+    builder.block()
+    val renderer = MailRenderer(clock = clock, entropy = SecureEntropy)
+    val rendered = renderer.render(builder.buildDraft())
+    return ByteString(rendered.data)
+}

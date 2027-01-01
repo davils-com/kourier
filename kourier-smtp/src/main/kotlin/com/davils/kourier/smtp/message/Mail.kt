@@ -26,7 +26,8 @@ import com.davils.kourier.core.address.MailAddress
  *
  * @since 1.0.0
  */
-public class Mail internal constructor(builder: MailBuilder) : Validatable {
+public class Mail internal constructor(builder: MailBuilder, internal val isDraft: Boolean = false) :
+    Validatable {
     private val declaredFrom: MailAddress? = builder.declaredFrom
 
     /**
@@ -170,7 +171,7 @@ public class Mail internal constructor(builder: MailBuilder) : Validatable {
     }
 
     private fun ValidationScope.checkContent() {
-        if (recipients.isEmpty()) fail(::to, "needs at least one recipient in to, cc or bcc", NO_RECIPIENT)
+        if (recipients.isEmpty() && !isDraft) fail(::to, "needs at least one recipient in to, cc or bcc", NO_RECIPIENT)
         if (!HeaderText.isSafe(subject)) fail(::subject, "must not break the line", HEADER_INJECTION)
         if (text != null || html != null) return
         fail(::text, "needs a text or an html body", MailViolationCodes.NO_BODY)
