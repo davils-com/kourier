@@ -16,6 +16,11 @@
 
 package com.davils.kourier.smtp.message
 
+import com.davils.kore.core.random.SecureEntropy
+import com.davils.kourier.smtp.mime.MailRenderer
+import kotlinx.io.bytestring.ByteString
+import kotlin.time.Clock
+
 /**
  * Builds a mail.
  *
@@ -27,4 +32,26 @@ public fun mail(block: MailBuilder.() -> Unit): Mail {
     val builder = MailBuilder()
     builder.block()
     return builder.build()
+}
+
+/**
+ * Renders a mail as an RFC 5322 message, such as to append a copy to the folder of sent mails over IMAP.
+ *
+ * ```
+ * val sent = mail { messageId = id }
+ * client.send(sent)
+ * mailbox.append(sent.render(), flags = setOf(ImapFlag.SEEN))
+ * ```
+ *
+ * The copy has the same `Message-ID` as the mail that was sent only if the mail names one. Blind copies stay out of it,
+ * as they do when the mail is sent.
+ *
+ * @param clock the clock of the `Date` header.
+ * @return the message with CRLF line ends.
+ * @since 2.2.0
+ */
+public fun Mail.render(clock: Clock = Clock.System): ByteString {
+    val renderer = MailRenderer(clock = clock, entropy = SecureEntropy)
+    val rendered = renderer.render(this)
+    return ByteString(rendered.data)
 }

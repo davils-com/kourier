@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- **`Mail.render()` returns a mail as an RFC 5322 message,** such as to append a copy of it to the folder of sent mails
+  with `ImapMailbox.append`. Blind copies stay out of it.
+
 ### Changed
 
 - kotlinx-datetime 0.9.1, which fixes time zones on Android only.

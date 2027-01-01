@@ -387,6 +387,8 @@ public final class com/davils/kourier/smtp/message/MailViolationCodes {
 
 public final class com/davils/kourier/smtp/message/MailsKt {
 	public static final fun mail (Lkotlin/jvm/functions/Function1;)Lcom/davils/kourier/smtp/message/Mail;
+	public static final fun render (Lcom/davils/kourier/smtp/message/Mail;Lkotlin/time/Clock;)Lkotlinx/io/bytestring/ByteString;
+	public static synthetic fun render$default (Lcom/davils/kourier/smtp/message/Mail;Lkotlin/time/Clock;ILjava/lang/Object;)Lkotlinx/io/bytestring/ByteString;
 }
 
 public abstract interface class com/davils/kourier/smtp/outcome/SmtpFailure {
