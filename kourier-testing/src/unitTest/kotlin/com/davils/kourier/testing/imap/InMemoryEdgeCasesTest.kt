@@ -31,8 +31,10 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.datetime.LocalDate
 import kotlinx.io.bytestring.ByteString
+import kotlin.time.Instant
 
 private const val YEAR: Int = 2027
+private val receivedAt: Instant = Instant.parse("2026-11-10T08:30:00Z")
 private const val LARGE: Long = 100_000L
 private val archive: ImapMailboxName = ImapMailboxName("Archive")
 
@@ -76,7 +78,7 @@ class InMemoryEdgeCasesTest : FunSpec({
         test("misses what does not match") {
             val client = InMemoryImapClient()
             val inbox = client.mailbox(ImapMailboxName.INBOX)
-            inbox.append(testImapMessage(), setOf(ImapFlag.SEEN))
+            inbox.append(testImapMessage(), setOf(ImapFlag.SEEN), receivedAt)
 
             suspend fun count(block: ImapSearchBuilder.() -> Unit): Int = inbox.search(block).found()
 
